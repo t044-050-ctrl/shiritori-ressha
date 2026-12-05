@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>しりとり れっしゃ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- UD丸ゴシック系フォールバックフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-ud: "UD デジタル 教科書体 N-R", "UD Digi Kyokasho N-R", "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "M PLUS Rounded 1c", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-ud);
+      background: linear-gradient(180deg, #BBE8FF 0%, #E6F7FF 52%, #C9EEB2 52%, #A9DE8A 100%);
+      color: #1E293B;
+    }
+
+    /* 立体ボタン */
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    /* 駅の電光掲示板（発車標）風スタイル */
+    .led-board {
+      background: linear-gradient(180deg, #181C24 0%, #0F131A 100%);
+      border: 3px solid #334155;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85), 0 4px 10px rgba(15, 23, 42, 0.25);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(180deg, #181C24 0%, #0F131A 100%);
+      background-size: 4px 4px, 100% 100%;
+    }
+
+    .led-orange {
+      color: #FFAE2B;
+      text-shadow: 0 0 8px rgba(255, 174, 43, 0.75);
+    }
+
+    .led-green {
+      color: #4ADE80;
+      text-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+    }
+
+    .led-red {
+      color: #FF5555;
+      text-shadow: 0 0 10px rgba(255, 85, 85, 0.85);
+    }
+
+    .led-white {
+      color: #F8FAFC;
+      text-shadow: 0 0 6px rgba(248, 250, 252, 0.55);
+    }
+
+    /* 駅名標スタイル */
+    .station-sign {
+      background: #FFFFFF;
+      border: 3px solid #CBD5E1;
+      box-shadow: 0 4px 0 #94A3B8;
+    }
+
+    /* 連結ガチャン！アニメーション */
+    @keyframes coupleSnap {
+      0% { transform: scale(0.75) translateY(14px); opacity: 0.5; }
+      65% { transform: scale(1.07) translateY(-3px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-snap {
+      animation: coupleSnap 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 連結器キラッと演出 */
+    @keyframes linkGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.32); }
+    }
+    .animate-link-ok {
+      animation: linkGlow 0.4s ease-out;
+    }
+
+    /* 列車発車アニメーション（画面左へ走り抜ける） */
+    @keyframes trainDepartLeft {
+      0% { transform: translateX(0); }
+      12% { transform: translateX(18px); }
+      100% { transform: translateX(-135vw); }
+    }
+    .train-departing {
+      animation: trainDepartLeft 1.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    }
+
+    /* トップ画面出発アニメーション（0.8秒で左へ走り出す） */
+    @keyframes titleTrainDepart {
+      0% { transform: translateX(0); }
+      15% { transform: translateX(12px); }
+      100% { transform: translateX(-110vw); }
+    }
+    .title-train-departing {
+      animation: titleTrainDepart 0.85s cubic-bezier(0.4, 0, 0.8, 0.6) forwards;
+    }
+
+    /* 煙のふわふわアニメーション（進行方向と逆の右後ろへ流れる） */
+    @keyframes smokePuff {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.9; }
+      100% { transform: translate(26px, -36px) scale(1.7); opacity: 0; }
+    }
+    .smoke-puff {
+      animation: smokePuff 0.7s ease-out infinite;
+    }
+
+    /* 雲のゆったり移動 */
+    @keyframes cloudFloat {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(18px); }
+      100% { transform: translateX(0); }
+    }
+    .cloud-float {
+      animation: cloudFloat 7.5s ease-in-out infinite;
+    }
+
+    /* 自動移行プログレスバー（2.5秒） */
+    @keyframes autoProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .animate-auto-progress {
+      animation: autoProgress 2.5s linear forwards;
+    }
+
+    /* 紙吹雪 */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(540deg); opacity: 0.85; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: confettiFall linear infinite;
+    }
+
+    /* カメラフラッシュ */
+    @keyframes cameraFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .animate-flash {
+      animation: cameraFlash 0.45s ease-out forwards;
+    }
+
+    /* 線路パターン */
+    .railway-track {
+      background-image: repeating-linear-gradient(
+        90deg,
+        #8D6E63 0px,
+        #8D6E63 10px,
+        transparent 10px,
+        transparent 24px
+      );
+    }
+
+    /* かっこいい賞状の背景＆金色フレーム */
+    .cert-card {
+      background: radial-gradient(circle at 50% 35%, #FFFDF5 0%, #FEF3C7 65%, #FDE68A 100%);
+      border: 8px solid #B45309;
+      box-shadow:
+        inset 0 0 0 4px #F59E0B,
+        inset 0 0 0 8px #FFFBEB,
+        0 18px 40px rgba(15, 23, 42, 0.35);
+    }
+  </style>
+</head>
+<body class="w-full h-[100dvh] overflow-hidden relative flex flex-col">
+
+  <!-- カメラ撮影時のフラッシュオーバーレイ -->
+  <div id="camera-flash-overlay" class="hidden pointer-events-none fixed inset-0 bg-white z-50"></div>
+
+  <!-- カメラ保存完了トースト通知（alert不使用） -->
+  <div id="toast-banner" class="hidden pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white border-2 border-[#4ADE80] px-6 py-2.5 rounded-full text-base sm:text-xl font-black shadow-xl">
+    📷 しょうじょうの しゃしんを ほぞん したよ！
+  </div>
+
+  <!-- 背景の雲 -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="cloud-float absolute top-6 left-[8%] text-5xl opacity-75">☁️</div>
+    <div class="cloud-float absolute top-10 right-[14%] text-6xl opacity-70" style="animation-delay: 2s;">☁️</div>
+    <div class="cloud-float absolute top-24 left-[44%] text-4xl opacity-60" style="animation-delay: 4s;">☁️</div>
+  </div>
+
+  <!-- ==================== 1. タイトル画面 ==================== -->
+  <section id="screen-title" class="relative z-10 w-full h-full flex flex-col justify-between p-4 sm:p-6">
+    <!-- 上部バー：挑戦回数バッジ ＆ 右上に音声ボタン -->
+    <div class="w-full flex items-center justify-between gap-2">
+      <div class="px-4 sm:px-5 py-2 rounded-full bg-white/95 border-2 border-[#60A5FA] shadow-sm text-base sm:text-xl font-black text-[#1E3A8A]">
+        🎫 <span id="title-attempt-badge">だい 1 かいめ</span> ちょうせん
+      </div>
+
+      <button type="button" class="sound-toggle-btn btn-3d flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#ECFDF5] border-2 border-[#34D399] shadow-[0_4px_0_#10B981] text-base sm:text-lg font-extrabold text-[#065F46] cursor-pointer">
+        <span class="sound-icon text-xl">🔊</span>
+        <span class="sound-label">おと ON</span>
+      </button>
+    </div>
+
+    <!-- 中央：駅名標風ワイドタイトルプレート ＆ 左向き機関車イラスト -->
+    <div class="flex-1 flex flex-col items-center justify-center gap-3 sm:gap-4 max-w-6xl w-full mx-auto text-center">
+      <!-- 駅名標風タイトルプレート（1行で非常に大きく表示） -->
+      <div class="station-sign rounded-3xl px-6 sm:px-14 py-4 sm:py-5 flex flex-col items-center gap-1.5 w-full max-w-5xl">
+        <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-widest text-[#0F172A] whitespace-nowrap leading-tight">
+          しりとり れっしゃ
+        </h1>
+        <!-- JR駅名標風の鮮やかなグリーンライン -->
+        <div class="w-full h-3.5 rounded-full bg-[#16A34A] flex items-center justify-center relative my-1">
+          <div class="w-5 h-5 rounded-full bg-white border-4 border-[#16A34A]"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-sm sm:text-lg font-extrabold text-slate-600">
+          <span class="px-3 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D]">1ばんせん：5りょう</span>
+          <span class="px-3 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309]">2ばんせん：7りょう</span>
+          <span class="px-3 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8]">3ばんせん：10りょう</span>
+          <span id="title-rule-badge" class="px-3 py-0.5 rounded-full bg-[#F3E8FF] text-[#7E22CE]">じかん：2ふん</span>
+        </div>
+      </div>
+
+      <!-- 左が先頭（左向き）の機関車イラスト（出発時に左へ走り出す） -->
+      <div id="title-train-wrapper" class="w-full max-w-xl h-28 sm:h-36 flex items-center justify-center">
+        <svg class="h-full w-auto drop-shadow-lg" viewBox="0 0 460 150" aria-label="左向きのきかんしゃ">
+          <defs>
+            <linearGradient id="titleHeadBeam" x1="1" y1="0.5" x2="0" y2="0.5">
+              <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- 左向きのヘッドライト光 -->
+          <polygon points="62,72 2,48 2,98" fill="url(#titleHeadBeam)"/>
+          <!-- 右へ流れる白い煙 -->
+          <g fill="#FFFFFF" opacity="0.92">
+            <circle cx="118" cy="24" r="10"/>
+            <circle cx="142" cy="18" r="13"/>
+            <circle cx="170" cy="14" r="15"/>
+            <circle cx="198" cy="13" r="12"/>
+          </g>
+          <!-- 先頭機関車（左が先頭） -->
+          <path d="M106,32 L126,32 L122,56 L110,56 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="102" y="28" width="28" height="7" rx="3" fill="#F59E0B"/>
+          <!-- ボイラー（左） -->
+          <path d="M210,54 L86,54 C70,54 62,68 62,84 C62,100 70,114 86,114 L210,114 Z" fill="#EF4444" stroke="#7F1D1D" stroke-width="3.5"/>
+          <rect x="74" y="92" width="136" height="8" fill="#FACC15"/>
+          <circle cx="66" cy="72" r="8" fill="#FEF08A" stroke="#B45309" stroke-width="2.5"/>
+          <polygon points="78,114 46,114 36,130 82,130" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="3" stroke-linejoin="round"/>
+          <!-- 運転室（右） -->
+          <rect x="206" y="34" width="76" height="80" rx="8" fill="#DC2626" stroke="#7F1D1D" stroke-width="3.5"/>
+          <rect x="200" y="30" width="88" height="10" rx="4" fill="#FACC15" stroke="#92400E" stroke-width="2.5"/>
+          <rect x="220" y="48" width="48" height="30" rx="6" fill="#DBEAFE" stroke="#0F172A" stroke-width="3"/>
+          <!-- 連結器 -->
+          <rect x="282" y="94" width="18" height="10" rx="3" fill="#334155"/>
+          <!-- 後ろの客車（右側） -->
+          <rect x="300" y="52" width="126" height="62" rx="10" fill="#2563EB" stroke="#1E3A8A" stroke-width="3.5"/>
+          <rect x="314" y="66" width="38" height="24" rx="5" fill="#FEF9C3" stroke="#1E3A8A" stroke-width="2.5"/>
+          <rect x="368" y="66" width="38" height="24" rx="5" fill="#FEF9C3" stroke="#1E3A8A" stroke-width="2.5"/>
+          <rect x="300" y="96" width="126" height="7" fill="#FACC15"/>
+          <!-- 車輪 -->
+          <circle cx="104" cy="126" r="14" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+          <circle cx="152" cy="126" r="14" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+          <circle cx="200" cy="126" r="14" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+          <circle cx="248" cy="126" r="14" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+          <circle cx="330" cy="126" r="13" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+          <circle cx="394" cy="126" r="13" fill="#334155" stroke="#0F172A" stroke-width="3"/>
+          <!-- 線路 -->
+          <rect x="10" y="140" width="440" height="6" rx="3" fill="#64748B"/>
+        </svg>
+      </div>
+
+      <!-- 出発ボタン -->
+      <button id="btn-start-game" type="button" class="btn-3d px-12 sm:px-16 py-3.5 sm:py-4 rounded-full bg-[#16A34A] border-4 border-[#14532D] shadow-[0_8px_0_#14532D] text-2xl sm:text-3xl font-black text-white hover:bg-[#15803D] cursor-pointer">
+        🚂 しゅっぱつ！
+      </button>
+    </div>
+
+    <div class="h-1"></div>
+  </section>
+
+
+  <!-- ==================== 2. プレイ画面 ==================== -->
+  <section id="screen-play" class="hidden relative z-10 w-full h-full flex flex-col justify-between p-2 sm:p-3.5 gap-2">
+
+    <!-- 上部：駅名標プレート ＋ LED電光掲示板（発車標） ＋ おと・やめるボタン -->
+    <header class="w-full flex items-stretch justify-between gap-2 sm:gap-3 shrink-0">
+      <!-- 左：駅名標プレート（番線・両数・回目） -->
+      <div class="station-sign rounded-2xl px-3 sm:px-4 py-1.5 flex flex-col justify-center min-w-[155px] sm:min-w-[215px]">
+        <div class="flex items-center justify-between gap-2">
+          <span id="hud-platform" class="text-base sm:text-xl font-black text-[#0F172A] leading-tight">1ばんせん・5りょう</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[#16A34A] my-1"></div>
+        <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold text-slate-600">
+          <span id="hud-attempt-label">だい 1 かいめ</span>
+          <span id="hud-dummy-label" class="text-[#7E22CE]"></span>
+        </div>
+      </div>
+
+      <!-- 中央：日本の駅のLED電光掲示板（発車標：のこりじかん＆てんすう） -->
+      <div class="led-board flex-1 rounded-2xl px-3 sm:px-5 py-1.5 flex items-center justify-around gap-3 sm:gap-6">
+        <!-- のこりじかん LED -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-1 max-w-xs">
+          <div class="flex flex-col">
+            <span class="text-[10px] sm:text-xs font-extrabold text-slate-400 tracking-wider">のこりじかん</span>
+            <span id="hud-timer-text" class="led-green text-xl sm:text-3xl font-black tracking-wider leading-none">2:00</span>
+          </div>
+          <div class="flex-1 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600 hidden sm:block">
+            <div id="hud-timer-bar" class="h-full bg-[#4ADE80] transition-all duration-300" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- 区切り線 -->
+        <div class="w-[2px] h-8 bg-slate-700 shrink-0"></div>
+
+        <!-- てんすう LED -->
+        <div class="flex items-baseline gap-1.5 sm:gap-2">
+          <span class="text-[10px] sm:text-xs font-extrabold text-slate-400 tracking-wider">てんすう</span>
+          <span id="hud-score" class="led-orange text-2xl sm:text-3xl font-black tracking-wider leading-none">0</span>
+          <span class="led-orange text-xs sm:text-base font-extrabold">pt</span>
+        </div>
+      </div>
+
+      <!-- 右：おと ON/OFF ＆ やめるボタン -->
+      <div class="flex items-stretch gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" class="sound-toggle-btn btn-3d flex items-center justify-center gap-1 px-3 sm:px-4 rounded-2xl bg-[#ECFDF5] border-2 border-[#34D399] shadow-[0_4px_0_#10B981] text-xs sm:text-base font-extrabold text-[#065F46] cursor-pointer">
+          <span class="sound-icon text-base sm:text-xl">🔊</span>
+          <span class="sound-label hidden md:inline">おと ON</span>
+        </button>
+
+        <button id="btn-quit-game" type="button" class="btn-3d flex items-center justify-center px-3 sm:px-4 rounded-2xl bg-white border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1] text-xs sm:text-base font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">
+          やめる
+        </button>
+      </div>
+    </header>
+
+    <!-- 中段：空と線路（列車エリア：左が先頭・左から右へ連結） -->
+    <div class="relative w-full flex-[1.15] min-h-0 flex flex-col justify-end rounded-3xl border-4 border-white/85 bg-gradient-to-b from-[#BAE6FD]/65 via-[#E0F2FE]/65 to-[#A7F3D0]/75 shadow-inner overflow-hidden px-2 sm:px-4 pb-3 pt-4">
+      <!-- 発車掛け声バナー -->
+      <div id="depart-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-[#EF4444] text-white border-4 border-white px-6 py-2 rounded-full text-xl sm:text-3xl font-black shadow-lg animate-bounce whitespace-nowrap">
+        🚂 しゅっぱつ しんこう！！
+      </div>
+
+      <!-- 列車本体コンテナ（1画面に収まる横並び） -->
+      <div id="train-track-row" class="relative z-10 w-full flex items-end justify-center gap-0.5 sm:gap-1 pb-2">
+        <!-- JSで左向き機関車＋連結器＋車両スロットを生成 -->
+      </div>
+
+      <!-- 線路 -->
+      <div class="relative z-0 w-full h-3.5 bg-[#78716C] border-t-2 border-b-2 border-[#57534E] rounded-full overflow-hidden">
+        <div class="railway-track w-full h-full opacity-75"></div>
+      </div>
+    </div>
+
+    <!-- 操作バー（ガイド＆もどすボタン） -->
+    <div class="w-full flex items-center justify-between gap-2 px-1 shrink-0">
+      <div id="play-guide-msg" class="text-sm sm:text-lg font-extrabold text-[#1E3A8A] bg-white/95 px-4 py-1.5 rounded-full border-2 border-[#93C5FD] truncate">
+        したの カードを おして つなげよう！
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-undo-one" type="button" class="btn-3d px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-[#FEF3C7] border-2 border-[#F59E0B] shadow-[0_3px_0_#D97706] text-xs sm:text-base font-extrabold text-[#92400E] hover:bg-[#FDE68A] cursor-pointer">
+          ↩ ひとつ もどす
+        </button>
+        <button id="btn-undo-all" type="button" class="btn-3d px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white border-2 border-slate-300 shadow-[0_3px_0_#CBD5E1] text-xs sm:text-base font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">
+          🔄 ぜんぶ もどす
+        </button>
+      </div>
+    </div>
+
+    <!-- 下段：手札カードエリア -->
+    <div class="w-full flex-1 min-h-0 bg-white/90 border-4 border-[#86EFAC] rounded-3xl p-2 sm:p-3.5 shadow-md flex items-center justify-center">
+      <div id="hand-cards-grid" class="w-full h-full grid gap-2 sm:gap-3 items-center justify-items-center">
+        <!-- JSでシャッフルされた手札カードを生成 -->
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==================== 3. ステージクリア 駅電光掲示板オーバーレイ（約2.5秒で自動移行） ==================== -->
+  <div id="overlay-clear" class="hidden fixed inset-0 z-30 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="led-board w-full max-w-xl rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-5 animate-snap border-4 border-slate-500">
+      <!-- 発車標ヘッダー -->
+      <div class="w-full flex items-center justify-between border-b-2 border-slate-700 pb-3">
+        <span id="clear-board-platform" class="px-3 py-1 rounded-lg bg-[#16A34A] text-white text-base sm:text-xl font-black">
+          1ばんせん クリア！
+        </span>
+        <span class="led-green text-base sm:text-xl font-black tracking-widest">
+          ★ はっしゃ しました ★
+        </span>
+      </div>
+
+      <!-- LEDスコア内訳 -->
+      <div class="w-full flex flex-col gap-3 px-2 font-black">
+        <div class="flex items-center justify-between text-lg sm:text-2xl">
+          <span class="led-white">かんせい ボーナス</span>
+          <span class="led-orange">100 pt</span>
+        </div>
+        <div class="flex items-center justify-between text-lg sm:text-2xl">
+          <span class="led-white">のこりじかん ボーナス</span>
+          <span id="clear-time-bonus" class="led-green">+ 0 pt</span>
+        </div>
+        <div class="border-t-2 border-dashed border-slate-600 pt-3 flex items-center justify-between text-2xl sm:text-3xl">
+          <span class="led-white">ごうけい てんすう</span>
+          <span id="clear-total-score" class="led-orange">100 pt</span>
+        </div>
+      </div>
+
+      <!-- 自動移行インジケーター -->
+      <div class="w-full flex flex-col items-center gap-2 pt-1">
+        <div id="clear-next-msg" class="led-green text-base sm:text-lg font-extrabold tracking-wider animate-pulse">
+          つぎの えきへ むかっています…
+        </div>
+        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+          <div id="clear-progress-bar" class="h-full bg-[#FFAE2B] rounded-full"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== 4. タイムオーバー モーダル ==================== -->
+  <div id="modal-timeup" class="hidden fixed inset-0 z-30 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl border-4 border-[#60A5FA] shadow-2xl p-6 sm:p-8 text-center flex flex-col items-center gap-4 animate-snap">
+      <div class="text-6xl">⏰</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-[#1E40AF]">
+        じかんぎれ！
+      </h2>
+      <p id="timeup-desc" class="text-base sm:text-lg font-extrabold text-slate-600 leading-relaxed">
+        だい 1 かいめに もういちど ちょうせんしよう！<br>
+        あたらしい カードに かわるよ！
+      </p>
+      <div class="w-full flex flex-col gap-2.5 pt-1">
+        <button id="btn-retry-attempt" type="button" class="btn-3d w-full py-3.5 sm:py-4 rounded-2xl bg-[#3B82F6] border-2 border-[#1D4ED8] shadow-[0_6px_0_#1E40AF] text-xl sm:text-2xl font-black text-white hover:bg-[#2563EB] cursor-pointer">
+          🔄 もういちど ちょうせん
+        </button>
+        <button id="btn-timeup-home" type="button" class="btn-3d w-full py-2.5 rounded-2xl bg-slate-100 border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1] text-base sm:text-lg font-extrabold text-slate-600 hover:bg-slate-200 cursor-pointer">
+          🏠 はじめに もどる
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== 5. しょうじょう（賞状）画面 ==================== -->
+  <section id="screen-certificate" class="hidden relative z-10 w-full h-full flex flex-col items-center justify-between p-2.5 sm:p-4 overflow-hidden gap-2">
+    <!-- 紙吹雪コンテナ -->
+    <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- スクショ対象：賞状カード本体（名前欄なし・文字最小限・左向きオリジナルSVG列車主役） -->
+    <div id="certificate-capture-area" class="cert-card relative z-10 w-full max-w-4xl flex-1 min-h-0 rounded-3xl px-5 sm:px-10 py-3 sm:py-5 flex flex-col items-center justify-between text-center overflow-hidden">
+
+      <!-- 右上：金メダルエンブレムSVGスタンプ -->
+      <svg class="absolute top-3 right-3 sm:top-4 sm:right-6 w-16 h-16 sm:w-24 sm:h-24 drop-shadow-md pointer-events-none" viewBox="0 0 120 120" aria-hidden="true">
+        <polygon points="42,76 30,114 48,105 58,116 62,78" fill="#DC2626"/>
+        <polygon points="78,76 90,114 72,105 62,116 58,78" fill="#B91C1C"/>
+        <circle cx="60" cy="52" r="36" fill="url(#goldGrad)" stroke="#B45309" stroke-width="4"/>
+        <circle cx="60" cy="52" r="28" fill="none" stroke="#FEF08A" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <polygon points="60,28 66,43 82,44 70,54 74,70 60,61 46,70 50,54 38,44 54,43" fill="#FFFBEB"/>
+        <defs>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FEF08A"/>
+            <stop offset="50%" stop-color="#F59E0B"/>
+            <stop offset="100%" stop-color="#B45309"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- 上部：タイトル＆称号（文字は最小限） -->
+      <div class="flex flex-col items-center gap-1 z-10">
+        <div class="text-2xl sm:text-4xl font-black tracking-[0.25em] text-[#92400E] leading-none">
+          しょうじょう
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+          <span id="cert-attempt-badge" class="px-5 py-1 rounded-full bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#1D4ED8] text-white text-sm sm:text-xl font-black tracking-wider shadow-md border-2 border-[#93C5FD]">
+            👑 だい 1 かいめ クリア！ 👑
+          </span>
+          <span id="cert-train-name-badge" class="px-4 py-1 rounded-full bg-[#FFFBEB] text-[#92400E] text-sm sm:text-lg font-black border-2 border-[#F59E0B] shadow-xs">
+            ゴールデンとっきゅう
+          </span>
+        </div>
+      </div>
+
+      <!-- 中央：大きく迫力あるオリジナルSVG列車イラスト（1〜10回目で10種類・すべて左向き） -->
+      <div id="cert-train-container" class="w-full flex-1 min-h-0 flex items-center justify-center my-0.5">
+        <!-- JSで1〜10回目に対応する左向きオリジナルSVG列車を大きく描画 -->
+      </div>
+
+      <!-- 賞状下部：合計スコア（駅電光掲示板プレート風） -->
+      <div class="z-10 flex items-center justify-center">
+        <div class="led-board rounded-2xl px-7 py-2 flex items-baseline gap-2.5">
+          <span class="led-white text-sm sm:text-lg font-extrabold">ごうけい</span>
+          <span id="cert-total-score" class="led-orange text-2xl sm:text-4xl font-black tracking-wider">0</span>
+          <span class="led-orange text-base sm:text-xl font-black">pt</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 賞状の下：アクションボタン群（カメラボタン ＆ 回数に応じた遷移ボタン） -->
+    <div class="relative z-10 w-full max-w-4xl flex flex-wrap items-center justify-center gap-3 sm:gap-4 shrink-0">
+      <!-- カメラボタン（賞状スクショ保存） -->
+      <button id="btn-take-photo" type="button" class="btn-3d px-6 sm:px-8 py-3 rounded-2xl bg-[#F59E0B] border-2 border-[#B45309] shadow-[0_5px_0_#92400E] text-base sm:text-xl font-black text-white hover:bg-[#D97706] cursor-pointer flex items-center gap-2">
+        <span>📷 しゃしんをとる</span>
+      </button>
+
+      <!-- 1〜9回目クリア時のみ表示：次の挑戦へ -->
+      <button id="btn-next-attempt" type="button" class="btn-3d px-7 sm:px-9 py-3 rounded-2xl bg-[#16A34A] border-2 border-[#14532D] shadow-[0_5px_0_#14532D] text-base sm:text-xl font-black text-white hover:bg-[#15803D] cursor-pointer flex items-center gap-2">
+        <span>🚂 つぎの ちょうせんへ</span>
+      </button>
+
+      <!-- 1〜10回目すべてで表示（10回目はカメラとこのボタンだけになる） -->
+      <button id="btn-back-home" type="button" class="btn-3d px-6 sm:px-8 py-3 rounded-2xl bg-white border-2 border-slate-300 shadow-[0_5px_0_#94A3B8] text-base sm:text-xl font-black text-slate-700 hover:bg-slate-100 cursor-pointer flex items-center gap-2">
+        <span>🏠 はじめにもどる</span>
+      </button>
+    </div>
+  </section>
+
+
+  <script>
+    /**
+     * =========================================================
+     * 1. 小学校1年生向け 130語以上の豊富な単語辞書
+     *    （伸ばし棒「ー」や小文字「ゃゅょっ」を含む言葉にも対応する
+     *      分かりやすいしりとりルール付き）
+     * =========================================================
+     */
+    const WORD_DICTIONARY = [
+      // あ行
+      { word: "あり", emoji: "🐜" },
+      { word: "あめ", emoji: "🍬" },
+      { word: "あひる", emoji: "🦆" },
+      { word: "あさがお", emoji: "🌺" },
+      { word: "あいす", emoji: "🍦" },
+      { word: "いぬ", emoji: "🐶" },
+      { word: "いちご", emoji: "🍓" },
+      { word: "いか", emoji: "🦑" },
+      { word: "いるか", emoji: "🐬" },
+      { word: "うさぎ", emoji: "🐰" },
+      { word: "うし", emoji: "🐮" },
+      { word: "うみ", emoji: "🌊" },
+      { word: "うま", emoji: "🐴" },
+      { word: "えび", emoji: "🦐" },
+      { word: "えのぐ", emoji: "🎨" },
+      { word: "おにぎり", emoji: "🍙" },
+      { word: "おに", emoji: "👹" },
+      { word: "おふろ", emoji: "🛁" },
+      { word: "おさら", emoji: "🍽️" },
+      { word: "おむらいす", emoji: "🍛" },
+
+      // か行
+      { word: "かめ", emoji: "🐢" },
+      { word: "かさ", emoji: "☂️" },
+      { word: "かに", emoji: "🦀" },
+      { word: "かえる", emoji: "🐸" },
+      { word: "からす", emoji: "🐦‍⬛" },
+      { word: "かば", emoji: "🦛" },
+      { word: "かぎ", emoji: "🔑" },
+      { word: "きつね", emoji: "🦊" },
+      { word: "きのこ", emoji: "🍄" },
+      { word: "きゅうり", emoji: "🥒" },
+      { word: "きもの", emoji: "👘" },
+      { word: "くま", emoji: "🐻" },
+      { word: "くるま", emoji: "🚗" },
+      { word: "くつ", emoji: "👟" },
+      { word: "くも", emoji: "☁️" },
+      { word: "くじら", emoji: "🐳" },
+      { word: "くり", emoji: "🌰" },
+      { word: "けむし", emoji: "🐛" },
+      { word: "けしごむ", emoji: "🧽" },
+      { word: "けーき", emoji: "🍰" },
+      { word: "こあら", emoji: "🐨" },
+      { word: "こま", emoji: "🪀" },
+      { word: "こおり", emoji: "🧊" },
+      { word: "ごりら", emoji: "🦍" },
+      { word: "ごま", emoji: "🌾" },
+      { word: "ごみばこ", emoji: "🗑️" },
+
+      // さ行
+      { word: "さる", emoji: "🐵" },
+      { word: "さくら", emoji: "🌸" },
+      { word: "さかな", emoji: "🐟" },
+      { word: "さめ", emoji: "🦈" },
+      { word: "しか", emoji: "🦌" },
+      { word: "しまうま", emoji: "🦓" },
+      { word: "しろ", emoji: "🏯" },
+      { word: "すいか", emoji: "🍉" },
+      { word: "すし", emoji: "🍣" },
+      { word: "すずめ", emoji: "🐦" },
+      { word: "すな", emoji: "⏳" },
+      { word: "せみ", emoji: "🪲" },
+      { word: "そら", emoji: "🌤️" },
+      { word: "ぞう", emoji: "🐘" },
+
+      // た行
+      { word: "たこ", emoji: "🐙" },
+      { word: "たぬき", emoji: "🦝" },
+      { word: "たまご", emoji: "🥚" },
+      { word: "たいこ", emoji: "🥁" },
+      { word: "たけのこ", emoji: "🎍" },
+      { word: "ちず", emoji: "🗺️" },
+      { word: "つみき", emoji: "🧱" },
+      { word: "つき", emoji: "🌙" },
+      { word: "つばめ", emoji: "🐦" },
+      { word: "てぶくろ", emoji: "🧤" },
+      { word: "てがみ", emoji: "✉️" },
+      { word: "とら", emoji: "🐯" },
+      { word: "とまと", emoji: "🍅" },
+      { word: "とけい", emoji: "⏰" },
+      { word: "とり", emoji: "🐥" },
+      { word: "だるま", emoji: "🎎" },
+      { word: "だんご", emoji: "🍡" },
+      { word: "でんわ", emoji: "☎️" },
+      { word: "どあ", emoji: "🚪" },
+      { word: "どんぐり", emoji: "🌰" },
+
+      // な行
+      { word: "なす", emoji: "🍆" },
+      { word: "なべ", emoji: "🍲" },
+      { word: "なまず", emoji: "🐟" },
+      { word: "にわとり", emoji: "🐓" },
+      { word: "にじ", emoji: "🌈" },
+      { word: "にく", emoji: "🍖" },
+      { word: "ぬいぐるみ", emoji: "🧸" },
+      { word: "ぬの", emoji: "🧣" },
+      { word: "ねこ", emoji: "🐱" },
+      { word: "ねずみ", emoji: "🐭" },
+      { word: "ねぎ", emoji: "🧅" },
+      { word: "のり", emoji: "🍙" },
+      { word: "のこぎり", emoji: "🪚" },
+
+      // は行
+      { word: "はち", emoji: "🐝" },
+      { word: "はさみ", emoji: "✂️" },
+      { word: "はな", emoji: "🌼" },
+      { word: "はと", emoji: "🕊️" },
+      { word: "はぶらし", emoji: "🪥" },
+      { word: "ひよこ", emoji: "🐤" },
+      { word: "ひつじ", emoji: "🐑" },
+      { word: "ひまわり", emoji: "🌻" },
+      { word: "ひこうき", emoji: "✈️" },
+      { word: "ふね", emoji: "🚢" },
+      { word: "ふくろう", emoji: "🦉" },
+      { word: "ふで", emoji: "🖌️" },
+      { word: "へび", emoji: "🐍" },
+      { word: "ほし", emoji: "⭐" },
+      { word: "ほうき", emoji: "🧹" },
+      { word: "ばなな", emoji: "🍌" },
+      { word: "ばす", emoji: "🚌" },
+      { word: "ばけつ", emoji: "🪣" },
+      { word: "ぶた", emoji: "🐷" },
+      { word: "ぶどう", emoji: "🍇" },
+      { word: "べんとう", emoji: "🍱" },
+      { word: "ぼうし", emoji: "🧢" },
+      { word: "ぱんだ", emoji: "🐼" },
+      { word: "ぴあの", emoji: "🎹" },
+
+      // ま行
+      { word: "まめ", emoji: "🫘" },
+      { word: "まくら", emoji: "🛌" },
+      { word: "まぐろ", emoji: "🍣" },
+      { word: "みつばち", emoji: "🐝" },
+      { word: "みず", emoji: "💧" },
+      { word: "むし", emoji: "🐞" },
+      { word: "むぎわら", emoji: "👒" },
+      { word: "めがね", emoji: "👓" },
+      { word: "めだか", emoji: "🐠" },
+      { word: "もも", emoji: "🍑" },
+      { word: "もぐら", emoji: "🐹" },
+      { word: "もり", emoji: "🌲" },
+
+      // や行
+      { word: "やま", emoji: "⛰️" },
+      { word: "やぎ", emoji: "🐐" },
+      { word: "やきいも", emoji: "🍠" },
+      { word: "ゆき", emoji: "❄️" },
+      { word: "ゆびわ", emoji: "💍" },
+      { word: "よっと", emoji: "⛵" },
+
+      // ら行
+      { word: "らくだ", emoji: "🐪" },
+      { word: "らっこ", emoji: "🦦" },
+      { word: "らじお", emoji: "📻" },
+      { word: "りんご", emoji: "🍎" },
+      { word: "りす", emoji: "🐿️" },
+      { word: "るびー", emoji: "💎" },
+      { word: "れいぞうこ", emoji: "🧊" },
+      { word: "ろうそく", emoji: "🕯️" },
+      { word: "ろば", emoji: "🫏" },
+
+      // わ行
+      { word: "わに", emoji: "🐊" },
+      { word: "わし", emoji: "🦅" },
+      { word: "わかめ", emoji: "🌿" },
+
+      // 濁音・半濁音バリエーション
+      { word: "ぎゅうにゅう", emoji: "🥛" },
+      { word: "ぐみ", emoji: "🍬" },
+      { word: "げた", emoji: "🩴" },
+      { word: "ざりがに", emoji: "🦞" },
+      { word: "じしゃく", emoji: "🧲" },
+      { word: "ぜりー", emoji: "🍮" },
+      { word: "びわ", emoji: "🍑" },
+      { word: "ぴざ", emoji: "🍕" },
+      { word: "ぽてと", emoji: "🍟" },
+      { word: "ぷーる", emoji: "🏊" }
+    ];
+
+    /**
+     * しりとり文字正規化ルール：
+     * - 末尾が「ー（伸ばし棒）」の場合は直前の文字をつなぐ文字とする
+     * - 小文字「ゃゅょっぁぃぅぇぉ」は大文字「やゆよつあいうえお」としてつなぐ
+     */
+    const SMALL_TO_LARGE_MAP = {
+      "ゃ": "や",
+      "ゅ": "ゆ",
+      "ょ": "よ",
+      "っ": "つ",
+      "ぁ": "あ",
+      "ぃ": "い",
+      "ぅ": "う",
+      "ぇ": "え",
+      "ぉ": "お"
+    };
+
+    function normalizeKana(ch) {
+      return SMALL_TO_LARGE_MAP[ch] || ch;
+    }
+
+    function getFirstLinkChar(word) {
+      return normalizeKana(word[0]);
+    }
+
+    function getLastLinkInfo(word) {
+      let idx = word.length - 1;
+      if (word[idx] === "ー" && idx > 0) {
+        idx = idx - 1;
+      }
+      const rawChar = word[idx];
+      return {
+        index: idx,
+        raw: rawChar,
+        normalized: normalizeKana(rawChar),
+        hasProlongedEnding: word[word.length - 1] === "ー"
+      };
+    }
+
+    // 末尾が「ん」でない有効単語リスト
+    const VALID_WORDS = WORD_DICTIONARY.filter(item => !item.word.endsWith("ん"));
+
+    // 先頭文字ごとのインデックスを作成
+    const WORDS_BY_FIRST_CHAR = {};
+    VALID_WORDS.forEach(item => {
+      const first = getFirstLinkChar(item.word);
+      if (!WORDS_BY_FIRST_CHAR[first]) WORDS_BY_FIRST_CHAR[first] = [];
+      WORDS_BY_FIRST_CHAR[first].push(item);
+    });
+
+    const STAGE_CONFIG = {
+      1: { cars: 5, platform: "1ばんせん" },
+      2: { cars: 7, platform: "2ばんせん" },
+      3: { cars: 10, platform: "3ばんせん" }
+    };
+
+    const MAX_ATTEMPTS = 10;
+
+    function getDummyCount(attempt) {
+      if (attempt <= 2) return 0;
+      if (attempt === 3) return 1;
+      if (attempt === 4) return 2;
+      return 3; // 5〜10回目
+    }
+
+    function getStageTimeLimit(attempt) {
+      return attempt >= 6 ? 60 : 120; // 6〜10回目は1分（60秒）、1〜5回目は2分（120秒）
+    }
+
+    /**
+     * =========================================================
+     * 2. 賞状用 オリジナルSVG列車イラスト 10種類（すべて左が先頭）
+     *    1回目：ゴールデン特急（固定）
+     *    2回目：新幹線 N700系風（固定）
+     *    3〜10回目：各回専用のカッコいい列車
+     * =========================================================
+     */
+    const CERT_TRAINS = [
+      // 1回目（固定）：ゴールデン特急機関車
+      {
+        name: "ゴールデンとっきゅう",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl -scale-x-100" viewBox="0 0 640 250" aria-label="ゴールデン特急機関車">
+          <defs>
+            <linearGradient id="t1Body" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="50%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+            <linearGradient id="t1Gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>
+            <linearGradient id="t1Red" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient>
+            <linearGradient id="t1Beam" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g opacity="0.85">
+            <line x1="25" y1="85" x2="135" y2="85" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+            <line x1="55" y1="110" x2="145" y2="110" stroke="#3B82F6" stroke-width="4" stroke-linecap="round"/>
+            <line x1="15" y1="138" x2="120" y2="138" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="105,36 110,48 123,49 113,57 116,70 105,63 94,70 97,57 87,49 100,48" fill="#F59E0B"/>
+            <polygon points="535,34 540,46 553,47 543,55 546,68 535,61 524,68 527,55 517,47 530,46" fill="#F59E0B"/>
+          </g>
+          <polygon points="518,125 635,88 635,170" fill="url(#t1Beam)"/>
+          <g fill="#FFFFFF" opacity="0.92"><circle cx="430" cy="48" r="14"/><circle cx="404" cy="40" r="18"/><circle cx="372" cy="34" r="21"/><circle cx="336" cy="32" r="17"/><circle cx="305" cy="35" r="12"/></g>
+          <g transform="translate(230, 26)"><polygon points="10,40 4,12 28,26 45,4 62,26 86,12 80,40" fill="url(#t1Gold)" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/><circle cx="45" cy="24" r="5" fill="#EF4444"/></g>
+          <rect x="95" y="98" width="110" height="86" rx="14" fill="url(#t1Red)" stroke="#7F1D1D" stroke-width="4"/>
+          <rect x="110" y="114" width="32" height="28" rx="6" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="3"/>
+          <rect x="154" y="114" width="32" height="28" rx="6" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="3"/>
+          <rect x="95" y="156" width="110" height="10" fill="url(#t1Gold)"/>
+          <rect x="205" y="152" width="24" height="14" rx="4" fill="#334155"/>
+          <path d="M432,62 L458,62 L454,100 L436,100 Z" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+          <rect x="427" y="56" width="36" height="10" rx="4" fill="url(#t1Gold)" stroke="#92400E" stroke-width="2.5"/>
+          <rect x="225" y="68" width="108" height="116" rx="12" fill="url(#t1Body)" stroke="#0F172A" stroke-width="4"/>
+          <rect x="218" y="62" width="122" height="14" rx="6" fill="url(#t1Red)" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="242" y="88" width="74" height="44" rx="8" fill="#E0F2FE" stroke="#0F172A" stroke-width="3.5"/>
+          <path d="M330,96 L486,96 C512,96 524,116 524,140 C524,164 510,184 486,184 L330,184 Z" fill="url(#t1Body)" stroke="#0F172A" stroke-width="4"/>
+          <path d="M332,144 L522,144 L518,158 L332,158 Z" fill="url(#t1Gold)"/>
+          <path d="M332,158 L516,158 L510,168 L332,168 Z" fill="url(#t1Red)"/>
+          <polygon points="502,184 552,184 568,208 498,208" fill="url(#t1Red)" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="514" cy="124" r="11" fill="#FEF08A" stroke="#B45309" stroke-width="3"/>
+          <rect x="90" y="182" width="424" height="14" rx="6" fill="#1E293B"/>
+          <circle cx="130" cy="204" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/><circle cx="178" cy="204" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/>
+          <circle cx="278" cy="202" r="24" fill="#DC2626" stroke="#0F172A" stroke-width="4"/><circle cx="352" cy="202" r="24" fill="#DC2626" stroke="#0F172A" stroke-width="4"/><circle cx="426" cy="202" r="24" fill="#DC2626" stroke="#0F172A" stroke-width="4"/>
+          <rect x="276" y="198" width="154" height="8" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+          <circle cx="486" cy="208" r="15" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <rect x="40" y="226" width="560" height="8" rx="4" fill="#64748B"/><rect x="40" y="234" width="560" height="6" rx="3" fill="#92400E"/>
+        </svg>`
+      },
+
+      // 2回目（固定）：新幹線 N700系風
+      {
+        name: "しんかんせん N700",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="新幹線N700系風">
+          <defs>
+            <linearGradient id="t2Beam" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g opacity="0.8">
+            <line x1="510" y1="88" x2="620" y2="88" stroke="#3B82F6" stroke-width="5" stroke-linecap="round"/>
+            <line x1="530" y1="114" x2="605" y2="114" stroke="#60A5FA" stroke-width="4" stroke-linecap="round"/>
+            <line x1="500" y1="142" x2="615" y2="142" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <polygon points="88,162 5,126 5,204" fill="url(#t2Beam)"/>
+          <path d="M580,92 L240,92 C175,92 125,118 82,154 C68,166 72,188 98,192 L580,192 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M90,172 L580,172 L580,183 L86,183 Z" fill="#1D4ED8"/>
+          <path d="M112,158 L580,158 L580,166 L104,166 Z" fill="#2563EB"/>
+          <path d="M168,112 L222,112 L212,138 L140,138 C148,125 158,118 168,112 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+          <line x1="164" y1="132" x2="180" y2="116" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/>
+          <rect x="255" y="114" width="44" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+          <rect x="315" y="114" width="44" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+          <rect x="375" y="114" width="44" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+          <rect x="435" y="114" width="44" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+          <rect x="495" y="114" width="44" height="28" rx="6" fill="#BAE6FD" stroke="#1E293B" stroke-width="3"/>
+          <ellipse cx="102" cy="164" rx="11" ry="7" fill="#FEF08A" stroke="#D97706" stroke-width="2.5"/>
+          <path d="M445,92 L462,64 L486,92 M446,64 L484,64" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+          <rect x="145" y="192" width="110" height="14" rx="6" fill="#475569"/>
+          <rect x="425" y="192" width="110" height="14" rx="6" fill="#475569"/>
+          <circle cx="172" cy="208" r="15" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <circle cx="228" cy="208" r="15" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <circle cx="452" cy="208" r="15" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <circle cx="508" cy="208" r="15" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="30" y="224" width="580" height="10" rx="4" fill="#94A3B8"/>
+          <rect x="30" y="234" width="580" height="6" rx="3" fill="#475569"/>
+        </svg>`
+      },
+
+      // 3回目：ドクターイエロー
+      {
+        name: "ドクターイエロー",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="ドクターイエロー">
+          <defs>
+            <linearGradient id="t3Yellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="50%" stop-color="#FACC15"/><stop offset="100%" stop-color="#EAB308"/></linearGradient>
+            <linearGradient id="t3Beam" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g opacity="0.9">
+            <polygon points="120,42 125,54 138,55 128,63 131,76 120,69 109,76 112,63 102,55 115,54" fill="#F59E0B"/>
+            <polygon points="520,38 525,50 538,51 528,59 531,72 520,65 509,72 512,59 502,51 515,50" fill="#F59E0B"/>
+            <line x1="515" y1="95" x2="622" y2="95" stroke="#EAB308" stroke-width="5" stroke-linecap="round"/>
+            <line x1="530" y1="125" x2="610" y2="125" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <polygon points="88,162 5,126 5,204" fill="url(#t3Beam)"/>
+          <path d="M580,92 L238,92 C172,92 122,118 80,154 C66,166 70,188 96,192 L580,192 Z" fill="url(#t3Yellow)" stroke="#854D0E" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M90,168 L580,168 L580,180 L86,180 Z" fill="#1D4ED8"/>
+          <path d="M168,112 L222,112 L212,138 L140,138 C148,125 158,118 168,112 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="330" y="76" width="60" height="16" rx="8" fill="#EAB308" stroke="#854D0E" stroke-width="3"/>
+          <rect x="260" y="114" width="46" height="28" rx="6" fill="#E0F2FE" stroke="#1E293B" stroke-width="3"/>
+          <rect x="336" y="114" width="46" height="28" rx="6" fill="#E0F2FE" stroke="#1E293B" stroke-width="3"/>
+          <rect x="412" y="114" width="46" height="28" rx="6" fill="#E0F2FE" stroke="#1E293B" stroke-width="3"/>
+          <rect x="488" y="114" width="46" height="28" rx="6" fill="#E0F2FE" stroke="#1E293B" stroke-width="3"/>
+          <ellipse cx="102" cy="162" rx="11" ry="7" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+          <rect x="145" y="192" width="110" height="14" rx="6" fill="#334155"/>
+          <rect x="425" y="192" width="110" height="14" rx="6" fill="#334155"/>
+          <circle cx="172" cy="208" r="15" fill="#1E293B" stroke="#FDE047" stroke-width="3"/>
+          <circle cx="228" cy="208" r="15" fill="#1E293B" stroke="#FDE047" stroke-width="3"/>
+          <circle cx="452" cy="208" r="15" fill="#1E293B" stroke="#FDE047" stroke-width="3"/>
+          <circle cx="508" cy="208" r="15" fill="#1E293B" stroke="#FDE047" stroke-width="3"/>
+          <rect x="30" y="224" width="580" height="10" rx="4" fill="#94A3B8"/>
+          <rect x="30" y="234" width="580" height="6" rx="3" fill="#475569"/>
+        </svg>`
+      },
+
+      // 4回目：かがやき風新幹線
+      {
+        name: "かがやき しんかんせん",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="かがやき風新幹線">
+          <defs>
+            <linearGradient id="t4Blue" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#0369A1"/></linearGradient>
+          </defs>
+          <g opacity="0.8">
+            <line x1="510" y1="84" x2="624" y2="84" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+            <line x1="528" y1="112" x2="612" y2="112" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <path d="M580,92 L245,92 C180,92 118,122 72,162 C62,172 68,192 96,192 L580,192 Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M580,92 L245,92 C215,92 188,100 165,112 L580,112 Z" fill="url(#t4Blue)"/>
+          <path d="M98,156 L580,156 L580,166 L90,166 Z" fill="#B45309"/>
+          <path d="M88,169 L580,169 L580,178 L84,178 Z" fill="#0284C7"/>
+          <path d="M168,116 L220,116 L210,138 L142,138 C150,128 158,122 168,116 Z" fill="#0F172A"/>
+          <rect x="255" y="122" width="44" height="24" rx="5" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="315" y="122" width="44" height="24" rx="5" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="375" y="122" width="44" height="24" rx="5" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="435" y="122" width="44" height="24" rx="5" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="495" y="122" width="44" height="24" rx="5" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <ellipse cx="98" cy="166" rx="10" ry="6" fill="#FEF08A" stroke="#B45309" stroke-width="2.5"/>
+          <circle cx="172" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <circle cx="228" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <circle cx="452" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <circle cx="508" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <rect x="30" y="224" width="580" height="10" rx="4" fill="#94A3B8"/>
+          <rect x="30" y="234" width="580" height="6" rx="3" fill="#475569"/>
+        </svg>`
+      },
+
+      // 5回目：クラシック黒SL機関車
+      {
+        name: "クラシック SLきかんしゃ",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="クラシック黒SL機関車">
+          <defs>
+            <linearGradient id="t5Beam" x1="1" y1="0.5" x2="0" y2="0.5"><stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85"/><stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/></linearGradient>
+          </defs>
+          <polygon points="118,120 10,82 10,162" fill="url(#t5Beam)"/>
+          <g fill="#FFFFFF" opacity="0.92">
+            <circle cx="190" cy="48" r="15"/><circle cx="222" cy="40" r="20"/><circle cx="258" cy="34" r="22"/><circle cx="298" cy="32" r="18"/><circle cx="332" cy="36" r="13"/>
+          </g>
+          <path d="M174,60 L204,60 L198,98 L180,98 Z" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+          <rect x="169" y="54" width="40" height="10" rx="4" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+          <path d="M320,94 L148,94 C126,94 114,114 114,138 C114,162 126,182 148,182 L320,182 Z" fill="#1E293B" stroke="#0F172A" stroke-width="4"/>
+          <rect x="128" y="148" width="192" height="10" fill="#F59E0B"/>
+          <circle cx="122" cy="120" r="11" fill="#FEF08A" stroke="#B45309" stroke-width="3"/>
+          <polygon points="134,182 88,182 72,208 138,208" fill="#DC2626" stroke="#7F1D1D" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="315" y="66" width="106" height="116" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="4"/>
+          <rect x="308" y="60" width="120" height="14" rx="6" fill="#DC2626" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="334" y="86" width="68" height="44" rx="8" fill="#FEF3C7" stroke="#0F172A" stroke-width="3.5"/>
+          <rect x="438" y="108" width="110" height="74" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="4"/>
+          <path d="M448,108 Q475,84 498,96 Q522,82 538,108 Z" fill="#334155"/>
+          <rect x="421" y="154" width="18" height="12" rx="3" fill="#475569"/>
+          <rect x="120" y="182" width="432" height="12" rx="5" fill="#0F172A"/>
+          <circle cx="154" cy="208" r="14" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <circle cx="216" cy="202" r="24" fill="#DC2626" stroke="#0F172A" stroke-width="4"/><circle cx="216" cy="202" r="8" fill="#FDE047"/>
+          <circle cx="288" cy="202" r="24" fill="#DC2626" stroke="#0F172A" stroke-width="4"/><circle cx="288" cy="202" r="8" fill="#FDE047"/>
+          <circle cx="360" cy="202" r="24" fill="#DC2626" stroke="#0F172A" stroke-width="4"/><circle cx="360" cy="202" r="8" fill="#FDE047"/>
+          <rect x="212" y="198" width="152" height="8" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+          <circle cx="468" cy="206" r="16" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <circle cx="520" cy="206" r="16" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <rect x="40" y="226" width="560" height="8" rx="4" fill="#64748B"/><rect x="40" y="234" width="560" height="6" rx="3" fill="#92400E"/>
+        </svg>`
+      },
+
+      // 6回目：レッドサンダー風特急
+      {
+        name: "レッドサンダー とっきゅう",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="レッドサンダー風特急">
+          <defs>
+            <linearGradient id="t6Red" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F87171"/><stop offset="50%" stop-color="#DC2626"/><stop offset="100%" stop-color="#991B1B"/></linearGradient>
+          </defs>
+          <g opacity="0.8">
+            <line x1="515" y1="90" x2="625" y2="90" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+            <line x1="535" y1="120" x2="615" y2="120" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <path d="M580,90 L195,90 C138,90 100,120 82,158 C74,174 82,192 106,192 L580,192 Z" fill="url(#t6Red)" stroke="#7F1D1D" stroke-width="4.5" stroke-linejoin="round"/>
+          <rect x="92" y="156" width="488" height="12" fill="#FFFFFF"/>
+          <rect x="96" y="172" width="484" height="8" fill="#E2E8F0"/>
+          <path d="M138,108 L194,108 L186,142 L116,142 C122,126 130,116 138,108 Z" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+          <rect x="225" y="110" width="52" height="32" rx="6" fill="#FEF2F2" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="295" y="110" width="52" height="32" rx="6" fill="#FEF2F2" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="365" y="110" width="52" height="32" rx="6" fill="#FEF2F2" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="435" y="110" width="52" height="32" rx="6" fill="#FEF2F2" stroke="#7F1D1D" stroke-width="3"/>
+          <rect x="505" y="110" width="52" height="32" rx="6" fill="#FEF2F2" stroke="#7F1D1D" stroke-width="3"/>
+          <circle cx="100" cy="162" r="9" fill="#FEF08A" stroke="#B45309" stroke-width="2.5"/>
+          <circle cx="168" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <circle cx="224" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <circle cx="456" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <circle cx="512" cy="208" r="15" fill="#1E293B" stroke="#CBD5E1" stroke-width="3"/>
+          <rect x="30" y="224" width="580" height="10" rx="4" fill="#94A3B8"/>
+          <rect x="30" y="234" width="580" height="6" rx="3" fill="#475569"/>
+        </svg>`
+      },
+
+      // 7回目：超電導リニアモーターカー
+      {
+        name: "ちょうでんどう リニア",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="超電導リニアモーターカー">
+          <defs>
+            <linearGradient id="t7Glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#38BDF8"/><stop offset="50%" stop-color="#0284C7"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient>
+          </defs>
+          <g opacity="0.85">
+            <line x1="505" y1="88" x2="625" y2="88" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+            <line x1="525" y1="118" x2="615" y2="118" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+            <line x1="495" y1="146" x2="620" y2="146" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <path d="M580,96 L310,96 C235,96 145,126 62,162 C46,169 54,188 86,188 L580,188 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M84,166 L580,166 L580,178 L72,178 Z" fill="#0284C7"/>
+          <path d="M238,116 L284,116 L276,134 L214,134 C222,124 230,120 238,116 Z" fill="#0F172A"/>
+          <rect x="316" y="122" width="38" height="22" rx="6" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="370" y="122" width="38" height="22" rx="6" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="424" y="122" width="38" height="22" rx="6" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="478" y="122" width="38" height="22" rx="6" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="532" y="122" width="32" height="22" rx="6" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>
+          <ellipse cx="88" cy="166" rx="10" ry="5" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+          <rect x="85" y="198" width="490" height="8" rx="4" fill="url(#t7Glow)" opacity="0.75"/>
+          <rect x="30" y="216" width="580" height="16" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
+        </svg>`
+      },
+
+      // 8回目：ブルートレイン寝台特急
+      {
+        name: "ブルートレイン",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="ブルートレイン寝台特急">
+          <g opacity="0.85">
+            <polygon points="105,36 110,48 123,49 113,57 116,70 105,63 94,70 97,57 87,49 100,48" fill="#FDE047"/>
+            <polygon points="525,38 530,50 543,51 533,59 536,72 525,65 514,72 517,59 507,51 520,50" fill="#FDE047"/>
+          </g>
+          <rect x="92" y="84" width="248" height="104" rx="14" fill="#1E3A8A" stroke="#0F172A" stroke-width="4"/>
+          <rect x="92" y="148" width="248" height="12" fill="#F59E0B"/>
+          <rect x="92" y="164" width="248" height="7" fill="#FFFFFF"/>
+          <rect x="108" y="100" width="48" height="34" rx="6" fill="#DBEAFE" stroke="#0F172A" stroke-width="3"/>
+          <rect x="174" y="104" width="60" height="28" rx="6" fill="#1E40AF" stroke="#93C5FD" stroke-width="2.5"/>
+          <rect x="252" y="104" width="60" height="28" rx="6" fill="#1E40AF" stroke="#93C5FD" stroke-width="2.5"/>
+          <circle cx="94" cy="154" r="14" fill="#DC2626" stroke="#FDE047" stroke-width="3"/>
+          <polygon points="94,145 97,151 103,152 98,156 99,162 94,159 89,162 90,156 85,152 91,151" fill="#FDE047"/>
+          <path d="M168,84 L182,58 L202,84 M168,58 L202,58" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="358" y="92" width="210" height="96" rx="10" fill="#1D4ED8" stroke="#0F172A" stroke-width="4"/>
+          <rect x="358" y="150" width="210" height="8" fill="#FFFFFF"/>
+          <rect x="358" y="162" width="210" height="6" fill="#F59E0B"/>
+          <rect x="376" y="108" width="48" height="30" rx="5" fill="#FEF08A" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="440" y="108" width="48" height="30" rx="5" fill="#FEF08A" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="504" y="108" width="48" height="30" rx="5" fill="#FEF08A" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="340" y="158" width="18" height="12" rx="3" fill="#334155"/>
+          <circle cx="140" cy="206" r="17" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <circle cx="216" cy="206" r="17" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <circle cx="292" cy="206" r="17" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <circle cx="408" cy="206" r="16" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <circle cx="518" cy="206" r="16" fill="#334155" stroke="#0F172A" stroke-width="3.5"/>
+          <rect x="40" y="224" width="560" height="8" rx="4" fill="#64748B"/><rect x="40" y="232" width="560" height="6" rx="3" fill="#92400E"/>
+        </svg>`
+      },
+
+      // 9回目：レトロ路面電車
+      {
+        name: "レトロ ろめんでんしゃ",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="レトロ路面電車">
+          <line x1="40" y1="42" x2="600" y2="42" stroke="#64748B" stroke-width="3" stroke-dasharray="8 6"/>
+          <path d="M292,76 L318,42 L344,76 M298,42 L338,42" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+          <rect x="130" y="76" width="380" height="114" rx="22" fill="#FEF3C7" stroke="#14532D" stroke-width="4.5"/>
+          <path d="M130,136 L510,136 L510,174 C510,183 502,190 492,190 L148,190 C138,190 130,183 130,174 Z" fill="#15803D" stroke="#14532D" stroke-width="4"/>
+          <rect x="130" y="136" width="380" height="10" fill="#F59E0B"/>
+          <rect x="150" y="92" width="46" height="36" rx="8" fill="#BAE6FD" stroke="#14532D" stroke-width="3"/>
+          <rect x="212" y="92" width="56" height="36" rx="8" fill="#E0F2FE" stroke="#14532D" stroke-width="3"/>
+          <rect x="284" y="92" width="56" height="36" rx="8" fill="#E0F2FE" stroke="#14532D" stroke-width="3"/>
+          <rect x="356" y="92" width="56" height="36" rx="8" fill="#E0F2FE" stroke="#14532D" stroke-width="3"/>
+          <rect x="428" y="92" width="56" height="36" rx="8" fill="#E0F2FE" stroke="#14532D" stroke-width="3"/>
+          <circle cx="132" cy="158" r="12" fill="#FEF08A" stroke="#B45309" stroke-width="3"/>
+          <circle cx="210" cy="206" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/><circle cx="210" cy="206" r="6" fill="#FDE047"/>
+          <circle cx="268" cy="206" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/><circle cx="268" cy="206" r="6" fill="#FDE047"/>
+          <circle cx="372" cy="206" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/><circle cx="372" cy="206" r="6" fill="#FDE047"/>
+          <circle cx="430" cy="206" r="18" fill="#334155" stroke="#0F172A" stroke-width="4"/><circle cx="430" cy="206" r="6" fill="#FDE047"/>
+          <rect x="40" y="224" width="560" height="10" rx="4" fill="#94A3B8"/>
+        </svg>`
+      },
+
+      // 10回目（ファイナル）：銀河鉄道スペシャル
+      {
+        name: "ぎんがてつどう スペシャル",
+        svg: `<svg class="w-full h-full max-h-[245px] sm:max-h-[295px] drop-shadow-xl" viewBox="0 0 640 250" aria-label="銀河鉄道スペシャル">
+          <defs>
+            <linearGradient id="t10Space" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312E81"/><stop offset="50%" stop-color="#1E1B4B"/><stop offset="100%" stop-color="#0F172A"/></linearGradient>
+            <linearGradient id="t10Gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient>
+          </defs>
+          <g>
+            <polygon points="196,42 201,52 212,53 203,60 206,71 196,65 186,71 189,60 180,53 191,52" fill="#FEF08A"/>
+            <polygon points="244,30 248,39 258,40 250,46 253,56 244,51 235,56 238,46 230,40 240,39" fill="#FDE047"/>
+            <polygon points="296,24 300,32 309,33 302,38 304,47 296,42 288,47 290,38 283,33 292,32" fill="#93C5FD"/>
+            <polygon points="348,28 351,35 359,36 353,41 355,48 348,44 341,48 343,41 337,36 345,35" fill="#FEF08A"/>
+            <circle cx="222" cy="52" r="5" fill="#FFFFFF"/><circle cx="272" cy="40" r="4" fill="#FFFFFF"/><circle cx="324" cy="36" r="4" fill="#FDE047"/>
+          </g>
+          <path d="M174,64 L202,64 L196,98 L180,98 Z" fill="url(#t10Space)" stroke="#F59E0B" stroke-width="2.5"/>
+          <rect x="169" y="58" width="38" height="9" rx="4" fill="url(#t10Gold)"/>
+          <path d="M320,94 L148,94 C126,94 114,114 114,138 C114,162 126,182 148,182 L320,182 Z" fill="url(#t10Space)" stroke="#F59E0B" stroke-width="3.5"/>
+          <rect x="128" y="148" width="192" height="9" fill="url(#t10Gold)"/>
+          <circle cx="122" cy="120" r="11" fill="#FEF08A" stroke="#F59E0B" stroke-width="3"/>
+          <polygon points="134,182 86,182 70,208 138,208" fill="url(#t10Gold)" stroke="#92400E" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="315" y="66" width="106" height="116" rx="10" fill="url(#t10Space)" stroke="#F59E0B" stroke-width="3.5"/>
+          <rect x="308" y="60" width="120" height="12" rx="6" fill="url(#t10Gold)"/>
+          <rect x="334" y="86" width="68" height="44" rx="8" fill="#FEF08A" stroke="#F59E0B" stroke-width="3"/>
+          <rect x="438" y="96" width="118" height="86" rx="12" fill="url(#t10Space)" stroke="#F59E0B" stroke-width="3.5"/>
+          <rect x="454" y="112" width="36" height="30" rx="6" fill="#FEF08A" stroke="#F59E0B" stroke-width="2.5"/>
+          <rect x="504" y="112" width="36" height="30" rx="6" fill="#FEF08A" stroke="#F59E0B" stroke-width="2.5"/>
+          <rect x="438" y="154" width="118" height="8" fill="url(#t10Gold)"/>
+          <circle cx="154" cy="208" r="14" fill="#1E1B4B" stroke="#F59E0B" stroke-width="3"/>
+          <circle cx="216" cy="202" r="24" fill="#312E81" stroke="#F59E0B" stroke-width="4"/><circle cx="216" cy="202" r="8" fill="#FEF08A"/>
+          <circle cx="288" cy="202" r="24" fill="#312E81" stroke="#F59E0B" stroke-width="4"/><circle cx="288" cy="202" r="8" fill="#FEF08A"/>
+          <circle cx="360" cy="202" r="24" fill="#312E81" stroke="#F59E0B" stroke-width="4"/><circle cx="360" cy="202" r="8" fill="#FEF08A"/>
+          <rect x="212" y="198" width="152" height="8" rx="4" fill="#FEF08A"/>
+          <circle cx="472" cy="206" r="16" fill="#312E81" stroke="#F59E0B" stroke-width="3"/>
+          <circle cx="524" cy="206" r="16" fill="#312E81" stroke="#F59E0B" stroke-width="3"/>
+          <rect x="40" y="226" width="560" height="8" rx="4" fill="#60A5FA"/><rect x="40" y="234" width="560" height="6" rx="3" fill="#FDE047"/>
+        </svg>`
+      }
+    ];
+
+    /**
+     * =========================================================
+     * 3. 重複なし しりとり列 動的生成エンジン（ランダムDFS）
+     *    1プレイ中に一度使った言葉（usedWordsSet）は二度と出ない
+     * =========================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateUniqueChain(length, usedWordsSet) {
+      const availableStartWords = shuffleArray(
+        VALID_WORDS.filter(item => !usedWordsSet.has(item.word))
+      );
+
+      let nodesVisited = 0;
+      const MAX_NODES = 18000;
+
+      function dfs(currentChain, localUsed) {
+        if (currentChain.length === length) return currentChain;
+        if (nodesVisited++ > MAX_NODES) return null;
+
+        const lastWord = currentChain[currentChain.length - 1].word;
+        const nextChar = getLastLinkInfo(lastWord).normalized;
+        const candidates = WORDS_BY_FIRST_CHAR[nextChar];
+        if (!candidates || candidates.length === 0) return null;
+
+        const shuffled = shuffleArray(candidates);
+        for (const cand of shuffled) {
+          if (usedWordsSet.has(cand.word) || localUsed.has(cand.word)) continue;
+          localUsed.add(cand.word);
+          currentChain.push(cand);
+          const result = dfs(currentChain, localUsed);
+          if (result) return result;
+          currentChain.pop();
+          localUsed.delete(cand.word);
+        }
+        return null;
+      }
+
+      for (const startItem of availableStartWords) {
+        nodesVisited = 0;
+        const localUsed = new Set([startItem.word]);
+        const found = dfs([startItem], localUsed);
+        if (found) return found;
+      }
+
+      return null;
+    }
+
+    /**
+     * =========================================================
+     * 4. Web Audio API 効果音マネージャー（初期設定必ずON）
+     * =========================================================
+     */
+    const SoundManager = {
+      enabled: true,
+      ctx: null,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.init();
+          this.playTap();
+        }
+        updateSoundButtons();
+      },
+
+      playTap() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      },
+
+      // 連結音（ガチャン＋正解チャイム / 不一致ブザー）
+      playCouple(isMatch) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 金属連結音「ガチャン」
+        const osc1 = this.ctx.createOscillator();
+        const g1 = this.ctx.createGain();
+        osc1.type = "square";
+        osc1.frequency.setValueAtTime(185, now);
+        osc1.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+        g1.gain.setValueAtTime(0.13, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc1.connect(g1);
+        g1.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.11);
+
+        if (isMatch) {
+          const osc2 = this.ctx.createOscillator();
+          const g2 = this.ctx.createGain();
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(880, now + 0.07);
+          osc2.frequency.setValueAtTime(1174.66, now + 0.14);
+          g2.gain.setValueAtTime(0.16, now + 0.07);
+          g2.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc2.connect(g2);
+          g2.connect(this.ctx.destination);
+          osc2.start(now + 0.07);
+          osc2.stop(now + 0.29);
+        } else {
+          // 不一致エラー音「ブッ」
+          const oscErr = this.ctx.createOscillator();
+          const gErr = this.ctx.createGain();
+          oscErr.type = "sawtooth";
+          oscErr.frequency.setValueAtTime(145, now + 0.08);
+          oscErr.frequency.linearRampToValueAtTime(125, now + 0.24);
+          gErr.gain.setValueAtTime(0.12, now + 0.08);
+          gErr.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          oscErr.connect(gErr);
+          gErr.connect(this.ctx.destination);
+          oscErr.start(now + 0.08);
+          oscErr.stop(now + 0.26);
+        }
+      },
+
+      playError() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(120, now + 0.22);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      },
+
+      playDetach() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.09);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      },
+
+      // 力強い汽笛音（ポォーーーッ！）
+      playWhistle() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        // 重厚な和音（440Hz + 554.37Hz + 659.25Hz）＋ビブラート
+        [440, 554.37, 659.25].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx === 0 ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(freq * 0.96, now);
+          osc.frequency.linearRampToValueAtTime(freq, now + 0.07);
+          osc.frequency.setValueAtTime(freq, now + 0.55);
+          osc.frequency.linearRampToValueAtTime(freq * 0.94, now + 0.8);
+
+          const vol = idx === 0 ? 0.11 : 0.14;
+          gain.gain.setValueAtTime(0.005, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.06);
+          gain.gain.setValueAtTime(vol, now + 0.52);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.82);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.84);
+        });
+      },
+
+      playFanfare() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          const start = now + i * 0.11;
+          const dur = i === notes.length - 1 ? 0.5 : 0.14;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.18, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        });
+      },
+
+      // カメラシャッター音（カシャッ！）
+      playShutter() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // ホワイトノイズ生成
+        const bufferSize = this.ctx.sampleRate * 0.16;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1800, now);
+
+        const gain = this.ctx.createGain();
+        // 「カ・シャッ」の2段エンベロープ
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.02, now + 0.045);
+        gain.gain.setValueAtTime(0.32, now + 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.16);
+      }
+    };
+
+    /**
+     * =========================================================
+     * 5. アプリ状態管理
+     * =========================================================
+     */
+    const state = {
+      attempt: 1,               // 現在の挑戦回数（1〜10回目）
+      stage: 1,                 // 1 | 2 | 3
+      totalCars: 5,             // 5 | 7 | 10
+      stageTimeLimit: 120,
+      usedWords: new Set(),     // 1プレイ中に使用済みの単語（重複防止）
+      lastAttemptWords: new Set(), // 直前の挑戦で使った単語（タイムオーバー再挑戦時に違うカードにするため）
+      train: [],
+      hand: [],
+      timeLeft: 120,
+      timerId: null,
+      autoNextTimerId: null,
+      totalScore: 0,
+      isLocked: false,
+      isStarting: false
+    };
+
+    // DOM要素
+    const screens = {
+      title: document.getElementById("screen-title"),
+      play: document.getElementById("screen-play"),
+      certificate: document.getElementById("screen-certificate")
+    };
+
+    const elTitleAttemptBadge = document.getElementById("title-attempt-badge");
+    const elTitleRuleBadge = document.getElementById("title-rule-badge");
+    const elTitleTrainWrapper = document.getElementById("title-train-wrapper");
+
+    const elHudPlatform = document.getElementById("hud-platform");
+    const elHudAttemptLabel = document.getElementById("hud-attempt-label");
+    const elHudDummyLabel = document.getElementById("hud-dummy-label");
+    const elHudTimerText = document.getElementById("hud-timer-text");
+    const elHudTimerBar = document.getElementById("hud-timer-bar");
+    const elHudScore = document.getElementById("hud-score");
+    const elTrainTrackRow = document.getElementById("train-track-row");
+    const elDepartBanner = document.getElementById("depart-banner");
+    const elPlayGuideMsg = document.getElementById("play-guide-msg");
+    const elHandCardsGrid = document.getElementById("hand-cards-grid");
+
+    const elOverlayClear = document.getElementById("overlay-clear");
+    const elClearBoardPlatform = document.getElementById("clear-board-platform");
+    const elClearTimeBonus = document.getElementById("clear-time-bonus");
+    const elClearTotalScore = document.getElementById("clear-total-score");
+    const elClearNextMsg = document.getElementById("clear-next-msg");
+    const elClearProgressBar = document.getElementById("clear-progress-bar");
+
+    const elModalTimeup = document.getElementById("modal-timeup");
+    const elTimeupDesc = document.getElementById("timeup-desc");
+
+    const elCertAttemptBadge = document.getElementById("cert-attempt-badge");
+    const elCertTrainNameBadge = document.getElementById("cert-train-name-badge");
+    const elCertTotalScore = document.getElementById("cert-total-score");
+    const elCertTrainContainer = document.getElementById("cert-train-container");
+    const elConfettiContainer = document.getElementById("confetti-container");
+    const elBtnNextAttempt = document.getElementById("btn-next-attempt");
+
+    const elCameraFlashOverlay = document.getElementById("camera-flash-overlay");
+    const elToastBanner = document.getElementById("toast-banner");
+
+    /**
+     * =========================================================
+     * 6. ヘルパー関数
+     * =========================================================
+     */
+    function showScreen(name) {
+      Object.keys(screens).forEach(k => {
+        screens[k].classList.toggle("hidden", k !== name);
+      });
+    }
+
+    function updateSoundButtons() {
+      document.querySelectorAll(".sound-toggle-btn").forEach(btn => {
+        const icon = btn.querySelector(".sound-icon");
+        const label = btn.querySelector(".sound-label");
+        if (SoundManager.enabled) {
+          icon.textContent = "🔊";
+          if (label) label.textContent = "おと ON";
+          btn.classList.remove("bg-white", "border-slate-300", "shadow-[0_4px_0_#CBD5E1]", "text-slate-700");
+          btn.classList.add("bg-[#ECFDF5]", "border-[#34D399]", "shadow-[0_4px_0_#10B981]", "text-[#065F46]");
+        } else {
+          icon.textContent = "🔇";
+          if (label) label.textContent = "おと OFF";
+          btn.classList.remove("bg-[#ECFDF5]", "border-[#34D399]", "shadow-[0_4px_0_#10B981]", "text-[#065F46]");
+          btn.classList.add("bg-white", "border-slate-300", "shadow-[0_4px_0_#CBD5E1]", "text-slate-700");
+        }
+      });
+    }
+
+    function updateTitleUI() {
+      elTitleAttemptBadge.textContent = `だい ${state.attempt} かいめ`;
+      const dummyCount = getDummyCount(state.attempt);
+      const timeMin = state.attempt >= 6 ? "1ふん" : "2ふん";
+      if (dummyCount > 0) {
+        elTitleRuleBadge.textContent = `ダミー ${dummyCount}まい ／ じかん ${timeMin}`;
+      } else {
+        elTitleRuleBadge.textContent = `じかん：${timeMin}`;
+      }
+      elTitleTrainWrapper.classList.remove("title-train-departing");
+    }
+
+    // 最後の文字を色と大きさで強調表示（伸ばし棒「ー」の場合はつなぐ文字を強調）
+    function formatWordColored(word) {
+      if (word.length <= 1) {
+        return `<span class="text-[#EF4444] text-[1.18em] font-black">${word}</span>`;
+      }
+      const lastInfo = getLastLinkInfo(word);
+      const chars = Array.from(word);
+      return chars.map((ch, idx) => {
+        if (idx === 0) {
+          return `<span class="text-[#2563EB]">${ch}</span>`;
+        }
+        if (idx === lastInfo.index) {
+          return `<span class="text-[#EF4444] text-[1.18em] font-black underline decoration-2 decoration-[#FCA5A5] underline-offset-2">${ch}</span>`;
+        }
+        if (lastInfo.hasProlongedEnding && idx === chars.length - 1) {
+          return `<span class="text-[#EF4444]">${ch}</span>`;
+        }
+        return `<span>${ch}</span>`;
+      }).join("");
+    }
+
+    function isPairConnected(prevWord, nextWord) {
+      return getLastLinkInfo(prevWord).normalized === getFirstLinkChar(nextWord);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    /**
+     * =========================================================
+     * 7. ゲーム進行・ステージ開始
+     * =========================================================
+     */
+    function startAttempt(attemptNum, avoidWordsSet = null) {
+      if (state.isStarting) return;
+      state.isStarting = true;
+
+      stopTimer();
+      clearTimeout(state.autoNextTimerId);
+
+      state.attempt = Math.min(MAX_ATTEMPTS, Math.max(1, attemptNum));
+      state.stage = 1;
+      state.totalScore = 0;
+      state.usedWords = new Set();
+      state.lastAttemptWords = avoidWordsSet ? new Set(avoidWordsSet) : new Set();
+      elConfettiContainer.innerHTML = "";
+
+      // 出発の汽笛を鳴らし、トップ画面の列車が左へ走り出す0.8秒の演出後に1番線へ移動
+      SoundManager.playWhistle();
+      if (!screens.title.classList.contains("hidden")) {
+        elTitleTrainWrapper.classList.remove("title-train-departing");
+        void elTitleTrainWrapper.offsetWidth;
+        elTitleTrainWrapper.classList.add("title-train-departing");
+      }
+
+      setTimeout(() => {
+        state.isStarting = false;
+        elTitleTrainWrapper.classList.remove("title-train-departing");
+        startStage(1);
+      }, 800);
+    }
+
+    function startStage(stageNum) {
+      stopTimer();
+      clearTimeout(state.autoNextTimerId);
+
+      state.stage = stageNum;
+      state.isLocked = false;
+      state.stageTimeLimit = getStageTimeLimit(state.attempt);
+      state.timeLeft = state.stageTimeLimit;
+
+      const cfg = STAGE_CONFIG[stageNum];
+      state.totalCars = cfg.cars;
+      const dummyCount = getDummyCount(state.attempt);
+
+      // 直前の挑戦で使った単語も極力避けつつ、1プレイ内で重複しないしりとり列を生成
+      const combinedAvoid = new Set([...state.usedWords, ...state.lastAttemptWords]);
+      let chain = generateUniqueChain(cfg.cars, combinedAvoid);
+      if (!chain) {
+        // 候補が足りない場合は同一プレイ内の重複禁止のみで生成
+        chain = generateUniqueChain(cfg.cars, state.usedWords);
+      }
+      if (!chain) {
+        state.usedWords.clear();
+        chain = generateUniqueChain(cfg.cars, state.usedWords);
+      }
+
+      chain.forEach(item => {
+        state.usedWords.add(item.word);
+        state.lastAttemptWords.add(item.word);
+      });
+
+      // 回目に応じたダミー言葉（未使用語から重複なしで選出）
+      const dummies = [];
+      if (dummyCount > 0) {
+        let unusedPool = shuffleArray(
+          VALID_WORDS.filter(item => !state.usedWords.has(item.word) && !state.lastAttemptWords.has(item.word))
+        );
+        if (unusedPool.length < dummyCount) {
+          unusedPool = shuffleArray(
+            VALID_WORDS.filter(item => !state.usedWords.has(item.word))
+          );
+        }
+        for (let i = 0; i < dummyCount && i < unusedPool.length; i++) {
+          dummies.push(unusedPool[i]);
+          state.usedWords.add(unusedPool[i].word);
+          state.lastAttemptWords.add(unusedPool[i].word);
+        }
+      }
+
+      const firstCar = { ...chain[0], id: 0, fixed: true };
+      const restCars = chain.slice(1).map((item, idx) => ({
+        ...item,
+        id: idx + 1,
+        fixed: false
+      }));
+      const dummyCars = dummies.map((item, idx) => ({
+        ...item,
+        id: chain.length + idx,
+        fixed: false,
+        isDummy: true
+      }));
+
+      state.train = [firstCar];
+      state.hand = shuffleArray([...restCars, ...dummyCars]);
+
+      // UI初期化
+      elOverlayClear.classList.add("hidden");
+      elModalTimeup.classList.add("hidden");
+      elDepartBanner.classList.add("hidden");
+      elTrainTrackRow.classList.remove("train-departing");
+
+      elHudPlatform.textContent = `${cfg.platform}・${cfg.cars}りょう`;
+      elHudAttemptLabel.textContent = `だい ${state.attempt} かいめ`;
+      elHudDummyLabel.textContent = dummyCount > 0 ? `ダミー +${dummyCount}` : "";
+      elHudScore.textContent = state.totalScore;
+      updateTimerUI();
+
+      showScreen("play");
+      renderTrain();
+      renderHand();
+      updateGuideMessage();
+      startTimer();
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.timerId = setInterval(() => {
+        if (state.isLocked) return;
+        state.timeLeft--;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleTimeUp();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function updateTimerUI() {
+      elHudTimerText.textContent = formatTime(state.timeLeft);
+      const pct = Math.max(0, (state.timeLeft / state.stageTimeLimit) * 100);
+      elHudTimerBar.style.width = `${pct}%`;
+
+      if (state.timeLeft <= 15) {
+        elHudTimerBar.className = "h-full bg-[#FF5555] transition-all duration-300";
+        elHudTimerText.className = "led-red text-xl sm:text-3xl font-black tracking-wider leading-none animate-pulse";
+      } else if (state.timeLeft <= 35) {
+        elHudTimerBar.className = "h-full bg-[#FFAE2B] transition-all duration-300";
+        elHudTimerText.className = "led-orange text-xl sm:text-3xl font-black tracking-wider leading-none";
+      } else {
+        elHudTimerBar.className = "h-full bg-[#4ADE80] transition-all duration-300";
+        elHudTimerText.className = "led-green text-xl sm:text-3xl font-black tracking-wider leading-none";
+      }
+    }
+
+    /**
+     * =========================================================
+     * 8. 列車＆手札の描画
+     * =========================================================
+     */
+    function renderTrain(animateLast = false) {
+      elTrainTrackRow.innerHTML = "";
+      const isCompact = state.totalCars >= 10;
+      const isMedium = state.totalCars === 7;
+
+      const carSizeClass = isCompact
+        ? "w-[8.8%] min-w-[66px] h-24 sm:h-28 px-1 py-1.5"
+        : isMedium
+          ? "w-[12.5%] min-w-[82px] h-28 sm:h-32 px-1.5 py-2"
+          : "w-[17%] min-w-[100px] h-32 sm:h-36 px-2 py-2";
+
+      const emojiClass = isCompact
+        ? "text-2xl sm:text-3xl"
+        : isMedium
+          ? "text-3xl sm:text-4xl"
+          : "text-4xl sm:text-5xl";
+
+      const wordClass = isCompact
+        ? "text-xs sm:text-sm md:text-base"
+        : isMedium
+          ? "text-sm sm:text-lg"
+          : "text-base sm:text-xl";
+
+      for (let i = 0; i < state.totalCars; i++) {
+        // 連結器
+        if (i > 0) {
+          const conn = document.createElement("div");
+          conn.className = "flex flex-col items-center justify-center shrink-0 mb-4";
+
+          if (i < state.train.length) {
+            const ok = isPairConnected(state.train[i - 1].word, state.train[i].word);
+            conn.innerHTML = ok
+              ? `<div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#22C55E] text-white flex items-center justify-center text-xs sm:text-sm font-extrabold shadow-sm ${animateLast && i === state.train.length - 1 ? "animate-link-ok" : ""}">○</div>
+                 <div class="w-2.5 sm:w-3 h-1.5 bg-[#22C55E] rounded-full mt-0.5"></div>`
+              : `<div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#EF4444] text-white flex items-center justify-center text-xs sm:text-sm font-extrabold shadow-sm">？</div>
+                 <div class="w-2.5 sm:w-3 h-1.5 bg-[#EF4444] rounded-full mt-0.5"></div>`;
+          } else {
+            conn.innerHTML = `<div class="w-2 sm:w-3 h-1.5 bg-slate-300 rounded-full"></div>`;
+          }
+          elTrainTrackRow.appendChild(conn);
+        }
+
+        // 車両または空きスロット
+        if (i < state.train.length) {
+          const car = state.train[i];
+          const isHead = i === 0;
+          const el = document.createElement(isHead ? "div" : "button");
+          if (!isHead) el.type = "button";
+
+          const bgStyle = isHead
+            ? "bg-[#FEF2F2] border-[#EF4444] shadow-[0_4px_0_#DC2626] rounded-l-[2rem]"
+            : "bg-white border-[#3B82F6] shadow-[0_4px_0_#2563EB] hover:bg-[#EFF6FF] cursor-pointer";
+
+          el.className = `relative flex flex-col items-center justify-between rounded-2xl border-3 sm:border-4 ${carSizeClass} ${bgStyle} ${animateLast && i === state.train.length - 1 ? "animate-snap" : ""}`;
+
+          const chimneyHtml = isHead
+            ? `<div class="absolute -top-4 left-3 w-3.5 h-4 bg-[#374151] rounded-t-sm">
+                 <div class="smoke-puff absolute -top-3 left-0 text-base opacity-80">💨</div>
+               </div>
+               <div class="absolute top-1/2 -left-2.5 -translate-y-1/2 w-3 h-5 bg-[#FACC15] border-2 border-[#B45309] rounded-l-full shadow-[0_0_8px_#FDE047]"></div>
+               <div class="absolute -top-2.5 right-1.5 px-1.5 py-0.2 bg-[#EF4444] text-white text-[10px] sm:text-xs font-extrabold rounded-full">せんとう</div>`
+            : `<div class="absolute -top-2.5 right-1.5 px-1.5 bg-[#3B82F6] text-white text-[10px] sm:text-xs font-extrabold rounded-full">${i + 1}</div>`;
+
+          const wheelsHtml = `
+            <div class="w-full flex justify-around -mb-3.5 sm:-mb-4">
+              <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#334155] border-2 border-[#CBD5E1]"></span>
+              <span class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#334155] border-2 border-[#CBD5E1]"></span>
+            </div>
+          `;
+
+          el.innerHTML = `
+            ${chimneyHtml}
+            <div class="${emojiClass} leading-none mt-1">${car.emoji}</div>
+            <div class="${wordClass} font-extrabold tracking-tight leading-none whitespace-nowrap">${formatWordColored(car.word)}</div>
+            ${wheelsHtml}
+          `;
+
+          if (!isHead) {
+            el.addEventListener("click", () => detachCarAt(i));
+          }
+
+          elTrainTrackRow.appendChild(el);
+        } else {
+          const slot = document.createElement("div");
+          slot.className = `flex flex-col items-center justify-center rounded-2xl border-3 border-dashed border-slate-400/70 bg-white/40 text-slate-400 font-extrabold ${carSizeClass}`;
+          slot.innerHTML = `<span class="text-lg sm:text-2xl">${i + 1}</span>`;
+          elTrainTrackRow.appendChild(slot);
+        }
+      }
+    }
+
+    function renderHand() {
+      elHandCardsGrid.innerHTML = "";
+      const count = state.hand.length;
+
+      if (count <= 4) {
+        elHandCardsGrid.className = "w-full h-full grid grid-cols-4 gap-3 sm:gap-5 items-center justify-items-center";
+      } else if (count <= 6) {
+        elHandCardsGrid.className = "w-full h-full grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3 items-center justify-items-center";
+      } else if (count <= 10) {
+        elHandCardsGrid.className = "w-full h-full grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-3 items-center justify-items-center";
+      } else {
+        // 最大12枚（9両分＋ダミー3枚）でも横画面1画面内に綺麗に収まるグリッド
+        elHandCardsGrid.className = "w-full h-full grid grid-cols-4 sm:grid-cols-6 gap-2 sm:gap-2.5 items-center justify-items-center";
+      }
+
+      if (count === 0) {
+        elHandCardsGrid.className = "w-full h-full flex items-center justify-center";
+        elHandCardsGrid.innerHTML = `<div class="text-lg sm:text-2xl font-extrabold text-slate-400">すべての カードを つなげたよ！ まちがいが ないか たしかめよう！</div>`;
+        return;
+      }
+
+      const isCompact = count >= 7 || state.totalCars >= 10;
+
+      state.hand.forEach((card, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn-3d w-full ${isCompact ? "h-full max-h-24 sm:max-h-28" : "h-full max-h-36"} flex flex-col items-center justify-center gap-1 rounded-2xl bg-[#FFFDF5] border-3 sm:border-4 border-[#F59E0B] shadow-[0_5px_0_#D97706] hover:bg-[#FEF3C7] cursor-pointer px-2 py-1`;
+        btn.innerHTML = `
+          <span class="${isCompact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"} leading-none">${card.emoji}</span>
+          <span class="${isCompact ? "text-base sm:text-xl" : "text-xl sm:text-2xl"} font-extrabold tracking-wide whitespace-nowrap">${formatWordColored(card.word)}</span>
+        `;
+        btn.addEventListener("click", () => coupleCardFromHand(index));
+        elHandCardsGrid.appendChild(btn);
+      });
+    }
+
+    function updateGuideMessage() {
+      const lastCar = state.train[state.train.length - 1];
+      const nextInfo = getLastLinkInfo(lastCar.word);
+
+      if (state.train.length === state.totalCars) {
+        elPlayGuideMsg.innerHTML = `あかい「？」の しゃりょうを おして なおそう！`;
+      } else if (nextInfo.raw !== nextInfo.normalized) {
+        elPlayGuideMsg.innerHTML = `つぎは <span class="text-[#EF4444] text-lg sm:text-xl">「${nextInfo.normalized}」</span>（${nextInfo.raw}→${nextInfo.normalized}）から はじまる ことばを つなげよう！`;
+      } else {
+        elPlayGuideMsg.innerHTML = `つぎは <span class="text-[#EF4444] text-lg sm:text-xl">「${nextInfo.normalized}」</span> から はじまる ことばを つなげよう！`;
+      }
+    }
+
+    /**
+     * =========================================================
+     * 9. タップ操作＆クリア判定（約2.5秒で自動ステージ移行）
+     * =========================================================
+     */
+    function coupleCardFromHand(handIndex) {
+      if (state.isLocked) return;
+      if (state.train.length >= state.totalCars) {
+        SoundManager.playError();
+        return;
+      }
+
+      const card = state.hand.splice(handIndex, 1)[0];
+      const prevCar = state.train[state.train.length - 1];
+      const isMatch = isPairConnected(prevCar.word, card.word);
+
+      state.train.push(card);
+      SoundManager.playCouple(isMatch);
+
+      renderTrain(true);
+      renderHand();
+      updateGuideMessage();
+
+      checkStageClear();
+    }
+
+    function detachCarAt(trainIndex) {
+      if (state.isLocked) return;
+      if (trainIndex <= 0 || trainIndex >= state.train.length) return;
+
+      const removed = state.train.splice(trainIndex, 1)[0];
+      state.hand.push(removed);
+      SoundManager.playDetach();
+
+      renderTrain(false);
+      renderHand();
+      updateGuideMessage();
+    }
+
+    function undoOne() {
+      if (state.isLocked || state.train.length <= 1) return;
+      detachCarAt(state.train.length - 1);
+    }
+
+    function undoAll() {
+      if (state.isLocked || state.train.length <= 1) return;
+      const removed = state.train.splice(1);
+      state.hand.push(...removed);
+      SoundManager.playDetach();
+      renderTrain(false);
+      renderHand();
+      updateGuideMessage();
+    }
+
+    function checkStageClear() {
+      if (state.train.length !== state.totalCars) return;
+
+      for (let i = 1; i < state.train.length; i++) {
+        if (!isPairConnected(state.train[i - 1].word, state.train[i].word)) {
+          return;
+        }
+      }
+
+      // クリア確定！
+      state.isLocked = true;
+      stopTimer();
+
+      const basePt = 100;
+      const timeBonus = state.timeLeft;
+      const stageTotal = basePt + timeBonus;
+      state.totalScore += stageTotal;
+      elHudScore.textContent = state.totalScore;
+
+      // 画面左へ発車アニメーション！
+      SoundManager.playWhistle();
+      elDepartBanner.classList.remove("hidden");
+      elTrainTrackRow.classList.add("train-departing");
+
+      // 列車が走り抜けた後にLED電光掲示板を表示 → 約2.5秒後に自動移行
+      setTimeout(() => {
+        SoundManager.playFanfare();
+        const cfg = STAGE_CONFIG[state.stage];
+        elClearBoardPlatform.textContent = `${cfg.platform} クリア！`;
+        elClearTimeBonus.textContent = `+ ${timeBonus} pt`;
+        elClearTotalScore.textContent = `${state.totalScore} pt`;
+        elClearNextMsg.textContent = state.stage < 3
+          ? "つぎの えきへ むかっています…"
+          : "しょうじょうを じゅんび しています…";
+
+        elClearProgressBar.classList.remove("animate-auto-progress");
+        void elClearProgressBar.offsetWidth;
+        elClearProgressBar.classList.add("animate-auto-progress");
+
+        elOverlayClear.classList.remove("hidden");
+
+        // 約2.5秒後に自動で次のステージ（または賞状画面）へ移行
+        state.autoNextTimerId = setTimeout(() => {
+          elOverlayClear.classList.add("hidden");
+          if (state.stage < 3) {
+            startStage(state.stage + 1);
+          } else {
+            showCertificate();
+          }
+        }, 2500);
+      }, 1500);
+    }
+
+    function handleTimeUp() {
+      state.isLocked = true;
+      SoundManager.playError();
+      elTimeupDesc.innerHTML = `だい ${state.attempt} かいめに もういちど ちょうせんしよう！<br>あたらしい カードに かわるよ！`;
+      elModalTimeup.classList.remove("hidden");
+    }
+
+    /**
+     * =========================================================
+     * 10. しょうじょう（賞状）画面 ＆ スクショカメラ機能
+     * =========================================================
+     */
+    function showCertificate() {
+      elOverlayClear.classList.add("hidden");
+
+      const trainObj = CERT_TRAINS[(state.attempt - 1) % CERT_TRAINS.length];
+      elCertAttemptBadge.textContent = `👑 だい ${state.attempt} かいめ クリア！ 👑`;
+      elCertTrainNameBadge.textContent = `🚂 ${trainObj.name}`;
+      elCertTotalScore.textContent = state.totalScore;
+      elCertTrainContainer.innerHTML = trainObj.svg;
+
+      // 1〜9回目は「つぎの ちょうせんへ」を表示、10回目は非表示にして「はじめにもどる」だけにする
+      if (state.attempt >= MAX_ATTEMPTS) {
+        elBtnNextAttempt.classList.add("hidden");
+      } else {
+        elBtnNextAttempt.classList.remove("hidden");
+      }
+
+      spawnConfetti();
+      SoundManager.playFanfare();
+      showScreen("certificate");
+    }
+
+    function spawnConfetti() {
+      elConfettiContainer.innerHTML = "";
+      const colors = ["#F87171", "#FBBF24", "#34D399", "#60A5FA", "#A78BFA", "#F472B6"];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+        const size = 8 + Math.random() * 8;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * 1.4}px`;
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${2.6 + Math.random() * 3.2}s`;
+        piece.style.animationDelay = `${Math.random() * 1.8}s`;
+        elConfettiContainer.appendChild(piece);
+      }
+    }
+
+    // 賞状カード部分だけを高画質PNG画像として生成・ダウンロード保存する
+    function captureCertificateAsPng() {
+      SoundManager.playShutter();
+
+      // フラッシュ演出
+      elCameraFlashOverlay.classList.remove("hidden", "animate-flash");
+      void elCameraFlashOverlay.offsetWidth;
+      elCameraFlashOverlay.classList.add("animate-flash");
+      setTimeout(() => {
+        elCameraFlashOverlay.classList.add("hidden");
+      }, 480);
+
+      const svgEl = elCertTrainContainer.querySelector("svg");
+      if (!svgEl) return;
+
+      const W = 1280;
+      const H = 860;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // 1. 賞状背景グラデーション
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.35, 60, W * 0.5, H * 0.5, W * 0.72);
+      bgGrad.addColorStop(0, "#FFFDF5");
+      bgGrad.addColorStop(0.65, "#FEF3C7");
+      bgGrad.addColorStop(1, "#FDE68A");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. 金色三重フレーム
+      ctx.strokeStyle = "#B45309";
+      ctx.lineWidth = 22;
+      ctx.strokeRect(11, 11, W - 22, H - 22);
+
+      ctx.strokeStyle = "#F59E0B";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(30, 30, W - 60, H - 60);
+
+      ctx.strokeStyle = "#D97706";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      // 3. 右上金メダルエンブレム描画
+      ctx.save();
+      ctx.translate(W - 140, 125);
+      ctx.fillStyle = "#DC2626";
+      ctx.beginPath(); ctx.moveTo(-24, 30); ctx.lineTo(-42, 92); ctx.lineTo(-14, 78); ctx.lineTo(0, 95); ctx.lineTo(5, 34); ctx.fill();
+      ctx.fillStyle = "#B91C1C";
+      ctx.beginPath(); ctx.moveTo(24, 30); ctx.lineTo(42, 92); ctx.lineTo(14, 78); ctx.lineTo(0, 95); ctx.lineTo(-5, 34); ctx.fill();
+      const medalGrad = ctx.createLinearGradient(-45, -45, 45, 45);
+      medalGrad.addColorStop(0, "#FEF08A");
+      medalGrad.addColorStop(0.5, "#F59E0B");
+      medalGrad.addColorStop(1, "#B45309");
+      ctx.fillStyle = medalGrad;
+      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = "#92400E"; ctx.stroke();
+      ctx.fillStyle = "#FFFBEB";
+      ctx.font = "900 44px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("★", 0, 3);
+      ctx.restore();
+
+      // 4. テキスト（しょうじょう・回数クリア・列車名）
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#92400E";
+      ctx.font = "900 62px 'M PLUS Rounded 1c', sans-serif";
+      ctx.fillText("しょうじょう", W / 2, 108);
+
+      // クリアバッジ
+      const trainObj = CERT_TRAINS[(state.attempt - 1) % CERT_TRAINS.length];
+      ctx.fillStyle = "#1D4ED8";
+      roundRectPath(ctx, W / 2 - 270, 152, 540, 54, 27);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 32px 'M PLUS Rounded 1c', sans-serif";
+      ctx.fillText(`👑 だい ${state.attempt} かいめ クリア！ 👑`, W / 2, 180);
+
+      // 列車名バッジ
+      ctx.fillStyle = "#FFFBEB";
+      roundRectPath(ctx, W / 2 - 220, 218, 440, 44, 22);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#F59E0B";
+      ctx.stroke();
+      ctx.fillStyle = "#92400E";
+      ctx.font = "900 26px 'M PLUS Rounded 1c', sans-serif";
+      ctx.fillText(`🚂 ${trainObj.name}`, W / 2, 241);
+
+      // 5. 下部LEDスコアプレート描画
+      ctx.fillStyle = "#0F131A";
+      roundRectPath(ctx, W / 2 - 230, H - 142, 460, 76, 20);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#334155";
+      ctx.stroke();
+
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "800 28px 'M PLUS Rounded 1c', sans-serif";
+      ctx.fillText("ごうけい", W / 2 - 125, H - 102);
+
+      ctx.fillStyle = "#FFAE2B";
+      ctx.font = "900 48px 'M PLUS Rounded 1c', sans-serif";
+      ctx.fillText(`${state.totalScore} pt`, W / 2 + 55, H - 102);
+
+      // 6. 中央のSVG列車イラストを画像化して合成
+      const clonedSvg = svgEl.cloneNode(true);
+      clonedSvg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clonedSvg.setAttribute("width", "920");
+      clonedSvg.setAttribute("height", "360");
+
+      // -scale-x-100（1回目のゴールデン特急）をCanvas描画でも左右反転反映
+      const isMirrored = svgEl.classList.contains("-scale-x-100");
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(clonedSvg);
+      const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.save();
+        if (isMirrored) {
+          ctx.translate(W, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(img, (W - 920) / 2, 290, 920, 360);
+        ctx.restore();
+        URL.revokeObjectURL(url);
+
+        // PNGとしてダウンロード実行
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const dlUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = dlUrl;
+          a.download = `shiritori_ressha_${state.attempt}kaime.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+
+          // トースト通知表示
+          elToastBanner.classList.remove("hidden");
+          setTimeout(() => {
+            elToastBanner.classList.add("hidden");
+          }, 2400);
+        }, "image/png");
+      };
+      img.src = url;
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /**
+     * =========================================================
+     * 11. イベント登録＆初期化
+     * =========================================================
+     */
+    document.querySelectorAll(".sound-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => SoundManager.toggle());
+    });
+
+    // 初回ユーザー操作時にAudioContextを確実にresume
+    document.addEventListener("pointerdown", () => {
+      if (SoundManager.enabled) SoundManager.init();
+    }, { once: true });
+
+    // トップ画面「しゅっぱつ！」
+    document.getElementById("btn-start-game").addEventListener("click", () => {
+      startAttempt(state.attempt, null);
+    });
+
+    // プレイ画面「やめる」
+    document.getElementById("btn-quit-game").addEventListener("click", () => {
+      if (state.isLocked) return;
+      stopTimer();
+      clearTimeout(state.autoNextTimerId);
+      SoundManager.playTap();
+      updateTitleUI();
+      showScreen("title");
+    });
+
+    document.getElementById("btn-undo-one").addEventListener("click", undoOne);
+    document.getElementById("btn-undo-all").addEventListener("click", undoAll);
+
+    // タイムオーバー時「もういちど ちょうせん」（同じ回のまま・違うしりとりカードで再挑戦）
+    document.getElementById("btn-retry-attempt").addEventListener("click", () => {
+      elModalTimeup.classList.add("hidden");
+      startAttempt(state.attempt, state.lastAttemptWords);
+    });
+
+    // タイムオーバー時「はじめに もどる」
+    document.getElementById("btn-timeup-home").addEventListener("click", () => {
+      elModalTimeup.classList.add("hidden");
+      SoundManager.playTap();
+      updateTitleUI();
+      showScreen("title");
+    });
+
+    // 賞状画面「📷 しゃしんをとる」
+    document.getElementById("btn-take-photo").addEventListener("click", captureCertificateAsPng);
+
+    // 賞状画面「つぎの ちょうせんへ」（1〜9回目のみ）
+    elBtnNextAttempt.addEventListener("click", () => {
+      if (state.attempt >= MAX_ATTEMPTS) return;
+      startAttempt(state.attempt + 1, null);
+    });
+
+    // 賞状画面「はじめにもどる」（10回目終了時は1回目に戻す）
+    document.getElementById("btn-back-home").addEventListener("click", () => {
+      SoundManager.playTap();
+      if (state.attempt >= MAX_ATTEMPTS) {
+        state.attempt = 1;
+      }
+      updateTitleUI();
+      showScreen("title");
+    });
+
+    // 初期表示セットアップ
+    updateSoundButtons();
+    updateTitleUI();
+    showScreen("title");
+  </script>
+</body>
+</html>
