@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>しりとりれっしゃ</title>
-  <meta property="og:title" content="しりとりれっしゃ">
-    <meta property="og:description" content="【１年国語】しりとりをつなげて言葉を学ぶアプリです。">
-    <meta property="og:type" content="website">
+  <title>しりとり れっしゃ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- UD丸ゴシック系フォールバックフォント -->
@@ -36,6 +33,32 @@
       background: linear-gradient(180deg, #BBE8FF 0%, #E6F7FF 52%, #C9EEB2 52%, #A9DE8A 100%);
       color: #1E293B;
     }
+
+
+    /* イラストの周囲に水色の台紙・バッジを付けず、絵そのものを表示 */
+    .word-illustration {
+      width: 68px;
+      height: 62px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      border-radius: 0;
+      position: relative;
+      overflow: visible;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .word-illustration::before { content: none; }
+    .word-illustration .art-emoji { position:relative; z-index:1; line-height:1;
+      font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+      font-size:clamp(2rem,5vw,3.7rem); }
+    .word-illustration svg {position:relative;z-index:1;width:100%;height:100%;overflow:visible;display:block}
+    .word-illustration svg * {vector-effect:non-scaling-stroke}
+    .train-word-art {width:2.4rem;height:2.4rem;border-radius:0}
+    .train-word-art .art-emoji {font-size:1.9rem}
 
     /* 立体ボタン */
     .btn-3d {
@@ -192,6 +215,219 @@
         inset 0 0 0 8px #FFFBEB,
         0 18px 40px rgba(15, 23, 42, 0.35);
     }
+    /* 最終列車クリア専用：金箔風の豪華な賞状 */
+    .cert-card.final-certificate {
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.98) 0%, rgba(255,248,210,.96) 48%, rgba(250,204,21,.34) 100%),
+        repeating-linear-gradient(135deg, rgba(180,83,9,.07) 0 3px, transparent 3px 12px);
+      border: 12px double #A16207;
+      box-shadow: inset 0 0 0 5px #FDE68A, inset 0 0 0 11px #B45309,
+        inset 0 0 36px rgba(217,119,6,.28), 0 22px 55px rgba(15,23,42,.48);
+    }
+    .cert-card.final-certificate::before,
+    .cert-card.final-certificate::after {
+      content: "✦  ❖  ✦";
+      position: absolute; z-index: 2; color: #B45309;
+      font-size: clamp(15px, 3vw, 27px); font-weight: 900;
+      letter-spacing: .35em; white-space: nowrap; text-shadow: 0 1px #FFF7AE, 0 0 8px #FBBF24;
+      pointer-events: none;
+    }
+    .cert-card.final-certificate::before { top: 10px; left: 20px; }
+    .cert-card.final-certificate::after { bottom: 10px; right: 20px; }
+    .cert-card.final-certificate #cert-attempt-badge {
+      background: linear-gradient(100deg, #78350F, #D97706 22%, #FDE68A 50%, #D97706 78%, #78350F);
+      color: #451A03; border: 3px solid #92400E; box-shadow: 0 0 0 3px #FDE68A, 0 5px 16px rgba(120,53,15,.4);
+      text-shadow: 0 1px rgba(255,255,255,.65); font-size: clamp(15px, 2.6vw, 24px);
+    }
+    .cert-card.final-certificate #cert-train-name-badge {
+      background: linear-gradient(90deg, #FEF3C7, #FDE68A, #FEF3C7);
+      border: 3px double #A16207; box-shadow: 0 3px 10px rgba(120,53,15,.25);
+    }
+    .cert-card.final-certificate #cert-total-score { text-shadow: 0 0 12px #FDE047, 0 0 24px #F59E0B; }
+
+    /* スマートフォン縦持ち向け */
+    @media (max-width: 640px) and (orientation: portrait) {
+      html, body {
+        min-height: 100%;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      body { min-height: 100dvh; }
+
+      #screen-title {
+        min-height: 100dvh;
+        height: auto;
+        gap: 1rem;
+        padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(1rem, env(safe-area-inset-bottom));
+      }
+      #screen-title > div:first-child > div {
+        padding: 0.4rem 0.65rem;
+        font-size: 0.78rem;
+      }
+      #screen-title .sound-toggle-btn { padding: 0.4rem 0.65rem; font-size: 0.8rem; }
+      #screen-title .sound-icon { font-size: 1rem; }
+      #screen-title h1 {
+        white-space: normal;
+        font-size: clamp(1.65rem, 8vw, 2.5rem);
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+      }
+      #screen-title .station-sign { padding: 1rem 0.75rem; }
+      #screen-title .station-sign > div:last-child { font-size: 0.7rem; gap: 0.35rem; }
+      #title-train-wrapper { height: clamp(5rem, 24vw, 7rem); }
+      #btn-start-game { padding: 0.65rem 2rem; font-size: 1.25rem; }
+
+      #screen-play {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+        justify-content: flex-start;
+        gap: 0.65rem;
+        padding: max(0.55rem, env(safe-area-inset-top)) 0.55rem max(0.9rem, env(safe-area-inset-bottom));
+      }
+      #screen-play > header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.45rem;
+      }
+      #screen-play > header > .station-sign {
+        min-width: 0;
+        padding: 0.35rem 0.5rem;
+      }
+      #hud-platform { font-size: 0.8rem; }
+      #screen-play > header > .led-board {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        min-height: 3.4rem;
+        padding: 0.45rem 0.65rem;
+      }
+      #screen-play > header > .led-board #hud-timer-text { font-size: 1.35rem; }
+      #screen-play > header > .led-board #hud-score { font-size: 1.5rem; }
+      #screen-play > header > div:last-child { grid-column: 2; grid-row: 1; }
+      #screen-play > header > div:last-child button { padding: 0.35rem 0.55rem; font-size: 0.72rem; }
+
+      #screen-play > div:nth-of-type(2) {
+        flex: none;
+        min-height: 10.5rem;
+        padding: 1.5rem 0.5rem 0.5rem;
+      }
+      #train-track-row {
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: visible;
+        min-height: 8rem;
+        padding: 1rem 0.75rem 0.5rem;
+        scrollbar-width: thin;
+      }
+      #train-track-row > * { flex-shrink: 0; }
+      #screen-play > div:nth-of-type(3) {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      #play-guide-msg {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+        font-size: 0.78rem;
+        padding: 0.4rem 0.55rem;
+        line-height: 1.35;
+      }
+      #screen-play > div:nth-of-type(3) > div { justify-content: center; }
+      #screen-play > div:nth-of-type(3) button {
+        padding: 0.4rem 0.55rem;
+        font-size: 0.68rem;
+      }
+      #screen-play > div:last-child {
+        flex: none;
+        min-height: 13rem;
+        padding: 0.5rem;
+        align-items: stretch;
+      }
+      #hand-cards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-auto-rows: minmax(5.4rem, auto);
+        gap: 0.5rem;
+      }
+      #hand-cards-grid > button {
+        min-height: 5.4rem;
+        max-height: none;
+        padding: 0.35rem 0.15rem;
+        gap: 0.25rem;
+      }
+      #hand-cards-grid > button > span:first-child { font-size: 1.6rem; }
+      #hand-cards-grid > button > span:last-child { font-size: clamp(0.85rem, 4vw, 1.05rem); }
+
+      #screen-certificate {
+        min-height: 100dvh;
+        height: auto;
+        overflow: visible;
+        padding: max(0.6rem, env(safe-area-inset-top)) 0.6rem max(0.8rem, env(safe-area-inset-bottom));
+      }
+      #certificate-capture-area { min-height: 55dvh; padding: 0.8rem 0.6rem; }
+      #cert-train-container svg { max-width: 100%; max-height: 32dvh; }
+      #screen-certificate > div:last-child { gap: 0.55rem; }
+      #screen-certificate > div:last-child button { padding: 0.55rem 0.7rem; font-size: 0.82rem; }
+    }
+
+    /* 参考HTMLのイラストカードデザイン */
+    #illustration-gallery-grid {
+      display: grid !important;
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      align-content: start;
+    }
+    .gallery-word-card {
+      min-height: 112px;
+      border: 2px solid #D7E7F5;
+      border-radius: 14px;
+      background: #F8FCFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 3px;
+    }
+    #illustration-gallery-grid .gallery-word-card .word-illustration {
+      width: 68px;
+      height: 62px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    .gallery-word-card .art-emoji {
+      line-height: 1;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-size: 42px;
+    }
+    .gallery-word-card .gallery-word-label {
+      color: #1E293B;
+      font-weight: 900;
+      font-size: 15px;
+    }
+    @media (max-width: 768px) {
+      #illustration-gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+    }
+
+    /* 最終列車を見送る打ち上げ花火 */
+    .fireworks-container { position: absolute; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+    .firework-burst { position: absolute; width: 1px; height: 1px; }
+    .firework-core { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #FFF7AE; box-shadow: 0 0 12px 5px #FDE047, 0 0 30px 12px rgba(251, 146, 60, 0.75); animation: fireworkFlash 650ms ease-out forwards; }
+    .firework-spark { position: absolute; left: -4px; top: -27px; width: 9px; height: 54px; border-radius: 99px; background: linear-gradient(to bottom, #FFFFFF 0%, var(--spark-color) 28%, var(--spark-color) 78%, rgba(255,255,255,.15) 100%); box-shadow: 0 0 8px 3px var(--spark-color), 0 0 18px 5px rgba(255,255,255,.72); transform-origin: 50% 50%; animation: fireworkExplode 1150ms cubic-bezier(.12,.55,.25,1) forwards; }
+    @keyframes fireworkExplode { 0% { transform: translate(0,0) rotate(var(--angle)) scaleY(.25); opacity: 1; } 22% { transform: translate(0,0) rotate(var(--angle)) scaleY(1.15); opacity: 1; } 78% { opacity: 1; } 100% { transform: translate(var(--dx),var(--dy)) rotate(var(--angle)) scaleY(.18); opacity: 0; } }
+    @keyframes fireworkFlash { 0% { transform: scale(.2); opacity: 1; } 35% { transform: scale(1.7); opacity: .95; } 100% { transform: scale(0); opacity: 0; } }
   </style>
 </head>
 <body class="w-full h-[100dvh] overflow-hidden relative flex flex-col">
@@ -216,13 +452,16 @@
     <!-- 上部バー：挑戦回数バッジ ＆ 右上に音声ボタン -->
     <div class="w-full flex items-center justify-between gap-2">
       <div class="px-4 sm:px-5 py-2 rounded-full bg-white/95 border-2 border-[#60A5FA] shadow-sm text-base sm:text-xl font-black text-[#1E3A8A]">
-        🎫 <span id="title-attempt-badge">だい 1 かいめ</span> ちょうせん
+        🎫 <span id="title-attempt-badge">しはつれっしゃ</span>
       </div>
 
-      <button type="button" class="sound-toggle-btn btn-3d flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#ECFDF5] border-2 border-[#34D399] shadow-[0_4px_0_#10B981] text-base sm:text-lg font-extrabold text-[#065F46] cursor-pointer">
-        <span class="sound-icon text-xl">🔊</span>
-        <span class="sound-label">おと ON</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="btn-open-illustration-gallery" type="button" class="btn-3d flex items-center gap-1 px-3 py-2.5 rounded-full bg-white border-2 border-[#60A5FA] shadow-[0_4px_0_#2563EB] text-sm sm:text-base font-extrabold text-[#1E40AF] cursor-pointer">🖼️ イラスト一覧</button>
+        <button type="button" class="sound-toggle-btn btn-3d flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#ECFDF5] border-2 border-[#34D399] shadow-[0_4px_0_#10B981] text-sm sm:text-lg font-extrabold text-[#065F46] cursor-pointer">
+          <span class="sound-icon text-xl">🔇</span>
+          <span class="sound-label">おと OFF</span>
+        </button>
+      </div>
     </div>
 
     <!-- 中央：駅名標風ワイドタイトルプレート ＆ 左向き機関車イラスト -->
@@ -315,7 +554,7 @@
         </div>
         <div class="w-full h-1.5 rounded-full bg-[#16A34A] my-1"></div>
         <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold text-slate-600">
-          <span id="hud-attempt-label">だい 1 かいめ</span>
+          <span id="hud-attempt-label">しはつれっしゃ</span>
           <span id="hud-dummy-label" class="text-[#7E22CE]"></span>
         </div>
       </div>
@@ -347,8 +586,8 @@
       <!-- 右：おと ON/OFF ＆ やめるボタン -->
       <div class="flex items-stretch gap-1.5 sm:gap-2 shrink-0">
         <button type="button" class="sound-toggle-btn btn-3d flex items-center justify-center gap-1 px-3 sm:px-4 rounded-2xl bg-[#ECFDF5] border-2 border-[#34D399] shadow-[0_4px_0_#10B981] text-xs sm:text-base font-extrabold text-[#065F46] cursor-pointer">
-          <span class="sound-icon text-base sm:text-xl">🔊</span>
-          <span class="sound-label hidden md:inline">おと ON</span>
+          <span class="sound-icon text-base sm:text-xl">🔇</span>
+          <span class="sound-label hidden md:inline">おと OFF</span>
         </button>
 
         <button id="btn-quit-game" type="button" class="btn-3d flex items-center justify-center px-3 sm:px-4 rounded-2xl bg-white border-2 border-slate-300 shadow-[0_4px_0_#CBD5E1] text-xs sm:text-base font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">
@@ -398,6 +637,18 @@
     </div>
   </section>
 
+
+  <!-- イラスト一覧：全単語のカード絵を確認できる -->
+  <div id="illustration-gallery" class="hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center">
+    <div class="w-full max-w-5xl max-h-[92dvh] bg-white rounded-3xl border-4 border-[#60A5FA] shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 p-3 sm:p-4 bg-sky-50 border-b-2 border-sky-200">
+        <div><h2 class="text-lg sm:text-2xl font-black text-sky-900">イラスト一覧</h2><p class="text-xs sm:text-sm font-bold text-slate-600">ことばと絵が合っているか、ここで確認できます。</p></div>
+        <button id="btn-close-illustration-gallery" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-slate-700 text-white font-black">とじる ✕</button>
+      </div>
+      <div class="px-3 py-2 text-sm font-bold text-slate-600 bg-white">全 <span id="gallery-word-count">0</span> こ（「ん」で終わる言葉もふくむ）</div>
+      <div id="illustration-gallery-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2 p-3 overflow-y-auto overscroll-contain"></div>
+    </div>
+  </div>
 
   <!-- ==================== 3. ステージクリア 駅電光掲示板オーバーレイ（約2.5秒で自動移行） ==================== -->
   <div id="overlay-clear" class="hidden fixed inset-0 z-30 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -468,6 +719,7 @@
   <section id="screen-certificate" class="hidden relative z-10 w-full h-full flex flex-col items-center justify-between p-2.5 sm:p-4 overflow-hidden gap-2">
     <!-- 紙吹雪コンテナ -->
     <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+    <div id="fireworks-container" class="fireworks-container" aria-hidden="true"></div>
 
     <!-- スクショ対象：賞状カード本体（名前欄なし・文字最小限・左向きオリジナルSVG列車主役） -->
     <div id="certificate-capture-area" class="cert-card relative z-10 w-full max-w-4xl flex-1 min-h-0 rounded-3xl px-5 sm:px-10 py-3 sm:py-5 flex flex-col items-center justify-between text-center overflow-hidden">
@@ -541,7 +793,7 @@
   <script>
     /**
      * =========================================================
-     * 1. 小学校1年生向け 130語以上の豊富な単語辞書
+     * 1. 小学校1年生向けの単語辞書（「ん」ダミー語も収録）
      *    （伸ばし棒「ー」や小文字「ゃゅょっ」を含む言葉にも対応する
      *      分かりやすいしりとりルール付き）
      * =========================================================
@@ -567,7 +819,7 @@
       { word: "おに", emoji: "👹" },
       { word: "おふろ", emoji: "🛁" },
       { word: "おさら", emoji: "🍽️" },
-      { word: "おむらいす", emoji: "🍛" },
+      { word: "おむらいす", emoji: "🍳" },
 
       // か行
       { word: "かめ", emoji: "🐢" },
@@ -594,7 +846,7 @@
       { word: "こま", emoji: "🪀" },
       { word: "こおり", emoji: "🧊" },
       { word: "ごりら", emoji: "🦍" },
-      { word: "ごま", emoji: "🌾" },
+      { word: "ごま", emoji: "⚫" },
       { word: "ごみばこ", emoji: "🗑️" },
 
       // さ行
@@ -609,6 +861,7 @@
       { word: "すし", emoji: "🍣" },
       { word: "すずめ", emoji: "🐦" },
       { word: "すな", emoji: "⏳" },
+      { word: "ずこう", emoji: "🎨" },
       { word: "せみ", emoji: "🪲" },
       { word: "そら", emoji: "🌤️" },
       { word: "ぞう", emoji: "🐘" },
@@ -629,11 +882,11 @@
       { word: "とまと", emoji: "🍅" },
       { word: "とけい", emoji: "⏰" },
       { word: "とり", emoji: "🐥" },
-      { word: "だるま", emoji: "🎎" },
+      { word: "だるま", emoji: "🪆" },
       { word: "だんご", emoji: "🍡" },
       { word: "でんわ", emoji: "☎️" },
       { word: "どあ", emoji: "🚪" },
-      { word: "どんぐり", emoji: "🌰" },
+      { word: "どんぐり", emoji: "🌳" },
 
       // な行
       { word: "なす", emoji: "🍆" },
@@ -643,11 +896,11 @@
       { word: "にじ", emoji: "🌈" },
       { word: "にく", emoji: "🍖" },
       { word: "ぬいぐるみ", emoji: "🧸" },
-      { word: "ぬの", emoji: "🧣" },
+      { word: "ぬの", emoji: "🧵" },
       { word: "ねこ", emoji: "🐱" },
       { word: "ねずみ", emoji: "🐭" },
-      { word: "ねぎ", emoji: "🧅" },
-      { word: "のり", emoji: "🍙" },
+      { word: "ねぎ", emoji: "🥬" },
+      { word: "のり", emoji: "🌿" },
       { word: "のこぎり", emoji: "🪚" },
 
       // は行
@@ -678,17 +931,17 @@
 
       // ま行
       { word: "まめ", emoji: "🫘" },
-      { word: "まくら", emoji: "🛌" },
-      { word: "まぐろ", emoji: "🍣" },
+      { word: "まくら", emoji: "🛏️" },
+      { word: "まぐろ", emoji: "🐟" },
       { word: "みつばち", emoji: "🐝" },
       { word: "みず", emoji: "💧" },
       { word: "むし", emoji: "🐞" },
       { word: "むぎわら", emoji: "👒" },
       { word: "めがね", emoji: "👓" },
-      { word: "めだか", emoji: "🐠" },
+      { word: "めだか", emoji: "🐟" },
       { word: "もも", emoji: "🍑" },
-      { word: "もぐら", emoji: "🐹" },
-      { word: "もり", emoji: "🌲" },
+      { word: "もぐら", emoji: "🦔" },
+      { word: "もり", emoji: "🌳" },
 
       // や行
       { word: "やま", emoji: "⛰️" },
@@ -704,8 +957,8 @@
       { word: "らじお", emoji: "📻" },
       { word: "りんご", emoji: "🍎" },
       { word: "りす", emoji: "🐿️" },
-      { word: "るびー", emoji: "💎" },
-      { word: "れいぞうこ", emoji: "🧊" },
+      { word: "るびー", emoji: "🔴" },
+      { word: "れいぞうこ", emoji: "🚪" },
       { word: "ろうそく", emoji: "🕯️" },
       { word: "ろば", emoji: "🫏" },
 
@@ -721,11 +974,117 @@
       { word: "ざりがに", emoji: "🦞" },
       { word: "じしゃく", emoji: "🧲" },
       { word: "ぜりー", emoji: "🍮" },
-      { word: "びわ", emoji: "🍑" },
+      { word: "びわ", emoji: "🟠" },
       { word: "ぴざ", emoji: "🍕" },
       { word: "ぽてと", emoji: "🍟" },
-      { word: "ぷーる", emoji: "🏊" }
+      { word: "ぷーる", emoji: "🏊" },
+
+      // 「ん」で終わる言葉（しりとりのダミー専用・イラスト一覧には表示）
+      { word: "みかん", emoji: "🍊" },
+      { word: "れもん", emoji: "🍋" },
+      { word: "らいおん", emoji: "🦁" },
+      { word: "きりん", emoji: "🦒" },
+      { word: "めろん", emoji: "🍈" },
+      { word: "ぷりん", emoji: "🍮" },
+      { word: "ふうせん", emoji: "🎈" },
+      { word: "しんかんせん", emoji: "🚄" },
+      { word: "ぱん", emoji: "🍞" },
+      { word: "ぺんぎん", emoji: "🐧" }
     ];
+
+
+    // 誤認しやすい語は、形がはっきり分かる専用ベクターイラストで表示
+    const CUSTOM_WORD_ART = {
+      "つばめ": `<svg viewBox="0 0 140 110" aria-label="つばめ（頭、くちばし、胴、翼、長い二股の尾が分かる黒いつばめ）"><g stroke-linejoin="round" stroke-linecap="round"><path d="M30 59Q37 39 67 38Q91 38 108 55Q92 78 62 79Q39 77 30 59Z" fill="#18232D" stroke="#080D12" stroke-width="3"/><path d="M53 47Q67 20 111 18Q96 38 88 59Q74 69 53 64Z" fill="#263744" stroke="#080D12" stroke-width="3"/><path d="M43 65Q64 78 91 65Q82 86 60 86Q48 81 43 65Z" fill="#F7F5EE" stroke="#C9C9C2" stroke-width="2"/><circle cx="39" cy="42" r="17" fill="#18232D" stroke="#080D12" stroke-width="3"/><path d="M25 41L5 47L26 51Z" fill="#D8A33B" stroke="#805B1B" stroke-width="2"/><circle cx="33" cy="39" r="3.2" fill="#FFF"/><circle cx="33" cy="39" r="1.6" fill="#111"/><path d="M39 54Q49 51 57 60Q48 68 39 62Z" fill="#A92532"/><path d="M91 59Q113 62 137 43Q128 67 109 72Q127 81 137 101Q111 88 91 69Z" fill="#18232D" stroke="#080D12" stroke-width="3"/><path d="M59 77L54 91M73 77L76 91" stroke="#A87942" stroke-width="2.5"/><path d="M49 91h10M71 91h10" stroke="#A87942" stroke-width="2.5"/></g></svg>`,
+      "すずめ": `<svg viewBox="0 0 120 100" aria-label="すずめ（茶色い背中、白いほお、黒いほおの斑点がある小鳥）"><path d="M22 64Q7 61 8 45Q19 49 31 48Q23 37 19 27Q38 31 48 43Q62 27 83 34Q105 42 102 62Q100 80 76 83Q49 88 31 74Z" fill="#A66A3F" stroke="#593821" stroke-width="3" stroke-linejoin="round"/><path d="M31 57Q46 44 69 49Q87 53 91 68Q83 82 61 82Q41 81 31 68Z" fill="#F3E6CE"/><path d="M34 47Q42 32 61 33Q78 33 86 46Q72 52 60 48Q47 45 34 54Z" fill="#8B542F"/><path d="M39 56Q48 49 57 55Q59 62 51 66Q42 66 39 56Z" fill="#29231F"/><path d="M26 60Q15 57 9 51Q15 69 31 75Z" fill="#8B542F" stroke="#593821" stroke-width="2"/><path d="M101 52L116 57L102 63Z" fill="#D99A36" stroke="#754515" stroke-width="2"/><circle cx="87" cy="49" r="3.3" fill="#171717"/><path d="M48 81L45 91M65 82L67 91M39 92h12M62 92h11" fill="none" stroke="#9B642D" stroke-width="3" stroke-linecap="round"/><path d="M52 55Q62 59 73 56" fill="none" stroke="#D5C2A5" stroke-width="2"/></svg>`,
+      "けしごむ": `<svg viewBox="0 0 110 100" aria-label="けしごむ（白い消す部分と青いカバー）"><g transform="rotate(-16 55 50)" stroke-linejoin="round"><rect x="15" y="31" width="80" height="38" rx="6" fill="#2878C8" stroke="#174B83" stroke-width="3"/><path d="M15 37Q15 31 22 31H51V69H22Q15 69 15 63Z" fill="#FFFFFF" stroke="#AEB8C2" stroke-width="2.5"/><path d="M51 31V69" stroke="#174B83" stroke-width="2.5"/><path d="M59 38H87M59 45H82" stroke="#75B7F0" stroke-width="2.5" stroke-linecap="round"/><path d="M21 36H44" stroke="#FFFFFF" stroke-width="2" opacity=".9"/></g></svg>`,
+      "おむらいす": `<svg viewBox="0 0 100 100" aria-label="おむらいす"><path d="M12 57 Q50 88 88 57 L82 76 Q50 91 18 76Z" fill="#60A5FA" stroke="#1D4ED8" stroke-width="3"/><path d="M20 55 Q23 25 50 23 Q78 25 81 55 Q51 76 20 55Z" fill="#FBBF24" stroke="#B45309" stroke-width="3"/><path d="M27 49 Q50 37 74 49" fill="none" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/><path d="M37 43q5-5 10 0m7 4q5-5 10 0" fill="none" stroke="#FFF7ED" stroke-width="2"/></svg>`,
+      "せみ": `<svg viewBox="0 0 130 110" aria-label="せみ（茶色い体と、細かな葉脈模様のある左右の長い羽をもつ蝉）">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M53 20Q43 13 39 5M77 20Q87 13 91 5" fill="none" stroke="#302B20" stroke-width="1.8"/>
+    <path d="M39 5l-3 2M91 5l3 2" fill="none" stroke="#302B20" stroke-width="1.4"/>
+    <g fill="none" stroke="#393328" stroke-width="2.1">
+      <path d="M48 39L35 31L29 22M35 31L24 34"/><path d="M82 39L95 31L101 22M95 31L106 34"/>
+      <path d="M45 62L30 69L23 78M30 69L20 68"/><path d="M85 62L100 69L107 78M100 69L110 68"/>
+      <path d="M54 79L43 91L35 94M76 79L87 91L95 94"/>
+    </g>
+    <path d="M49 38Q65 31 81 38L77 82Q65 94 53 82Z" fill="#514A36" stroke="#29271F" stroke-width="2"/>
+    <path d="M52 48Q65 43 78 48M51 58Q65 53 79 58M52 68Q65 63 78 68M54 77Q65 73 76 77" fill="none" stroke="#82775A" stroke-width="1.5"/>
+    <path d="M47 19Q65 12 83 19L82 40Q65 48 48 40Z" fill="#71664A" stroke="#29271F" stroke-width="2.2"/>
+    <path d="M51 23Q65 18 79 23L77 35Q65 41 53 35Z" fill="#8D8060" stroke="#514936" stroke-width="1.2"/>
+    <path d="M53 8Q65 3 77 8L80 20Q75 25 65 25Q55 25 50 20Z" fill="#4B4635" stroke="#211F19" stroke-width="2"/>
+    <path d="M53 10Q65 6 77 10L76 16Q65 20 54 16Z" fill="#70684F"/>
+    <circle cx="53" cy="17" r="2.4" fill="#25231D"/><circle cx="77" cy="17" r="2.4" fill="#25231D"/>
+    <path d="M54 28Q42 25 32 34Q20 47 18 70Q16 92 25 103Q31 109 37 101Q49 84 54 60Q58 43 54 28Z" fill="#C9A45E" stroke="#4C3A22" stroke-width="1.8"/>
+    <path d="M51 32Q39 32 30 43Q23 56 22 77Q22 94 27 101Q33 104 38 94Q48 75 52 55Q55 40 51 32Z" fill="#D8B975" opacity=".55"/>
+    <g fill="none" stroke="#F0D99D" stroke-width="1.15">
+      <path d="M51 31Q42 47 39 66Q35 85 30 101M49 34Q37 45 29 59Q24 72 24 88M47 40Q39 55 36 75M43 38Q34 48 28 66M52 44Q45 58 43 77"/>
+      <path d="M39 48L47 54M32 58L42 64M27 72L38 77M25 85L34 88"/>
+    </g>
+    <path d="M76 28Q88 25 98 34Q110 47 112 70Q114 92 105 103Q99 109 93 101Q81 84 76 60Q72 43 76 28Z" fill="#C9A45E" stroke="#4C3A22" stroke-width="1.8"/>
+    <path d="M79 32Q91 32 100 43Q107 56 108 77Q108 94 103 101Q97 104 92 94Q82 75 78 55Q75 40 79 32Z" fill="#D8B975" opacity=".55"/>
+    <g fill="none" stroke="#F0D99D" stroke-width="1.15">
+      <path d="M79 31Q88 47 91 66Q95 85 100 101M81 34Q93 45 101 59Q106 72 106 88M83 40Q91 55 94 75M87 38Q96 48 102 66M78 44Q85 58 87 77"/>
+      <path d="M91 48L83 54M98 58L88 64M103 72L92 77M105 85L96 88"/>
+    </g>
+    <path d="M58 27Q65 24 72 27L75 39Q65 44 55 39Z" fill="#8A754B" stroke="#493A25" stroke-width="1.4"/>
+    <path d="M65 28V40" stroke="#D3BC83" stroke-width="1.2"/>
+  </g>
+</svg>`,
+      "だるま": `<svg viewBox="0 0 100 100" aria-label="だるま"><path d="M50 12C25 12 15 34 18 62Q21 88 50 90Q79 88 82 62C85 34 75 12 50 12Z" fill="#EF4444" stroke="#991B1B" stroke-width="3"/><path d="M28 39Q50 26 72 39L68 57Q50 68 32 57Z" fill="#FFF7ED" stroke="#B91C1C" stroke-width="2"/><circle cx="39" cy="47" r="4" fill="#1F2937"/><circle cx="61" cy="47" r="4" fill="#1F2937"/><path d="M43 58q7 6 14 0" fill="none" stroke="#991B1B" stroke-width="2.5"/><path d="M43 15l7-7 7 7" fill="#FDE68A" stroke="#B45309" stroke-width="2"/></svg>`,
+      "どんぐり": `<svg viewBox="0 0 100 100" aria-label="どんぐり"><path d="M30 45Q50 27 70 45Q83 67 62 86Q50 96 38 86Q17 67 30 45Z" fill="#B77932" stroke="#78350F" stroke-width="3"/><path d="M23 46Q25 24 50 24Q75 24 77 46Q50 59 23 46Z" fill="#8B5A2B" stroke="#5B3717" stroke-width="3"/><path d="M49 24q-2-12 9-15" fill="none" stroke="#5B3717" stroke-width="5" stroke-linecap="round"/></svg>`,
+      "まぐろ": `<svg viewBox="0 0 100 100" aria-label="まぐろ"><path d="M12 50Q37 18 73 39L90 25L86 50L90 75L73 61Q37 82 12 50Z" fill="#D66B72" stroke="#7F1D1D" stroke-width="3"/><path d="M27 47Q49 30 70 44" fill="none" stroke="#FDE2E2" stroke-width="5"/><circle cx="27" cy="46" r="3" fill="#111827"/><path d="M47 38l8-13 8 16" fill="#B91C1C" stroke="#7F1D1D" stroke-width="2"/></svg>`,
+      "もも": `<svg viewBox="0 0 120 110" aria-label="もも（淡いピンクの果実。下側に緑の葉）"><path d="M60 18Q39 2 24 22Q8 43 27 72Q42 96 60 87Q79 97 96 72Q114 43 96 22Q80 3 60 18Z" fill="#F4AFC0" stroke="#C77C8B" stroke-width="3" transform="rotate(180 60 50)"/><path d="M60 18Q52 39 60 82" fill="none" stroke="#E58FA5" stroke-width="2.5" transform="rotate(180 60 50)"/><path d="M53 78Q37 79 27 98Q47 100 60 87Q74 101 94 98Q83 79 66 78Z" fill="#4D9B50" stroke="#27632A" stroke-width="3"/><path d="M60 88L42 96M62 88L81 96" stroke="#27632A" stroke-width="1.8"/></svg>`,
+      "もぐら": `<svg viewBox="0 0 120 100" aria-label="もぐら（ずんぐりした茶色い体、長い鼻、土を掘る大きな前足のもぐら）"><path d="M8 79Q20 60 33 69Q43 51 58 65Q73 54 88 68L112 79Z" fill="#B68A55" stroke="#79552F" stroke-width="3"/><ellipse cx="57" cy="55" rx="39" ry="27" fill="#72513D" stroke="#402D24" stroke-width="3"/><path d="M71 45Q90 39 106 51Q113 57 104 63Q91 69 72 61Z" fill="#8C6550" stroke="#402D24" stroke-width="3"/><ellipse cx="106" cy="55" rx="5" ry="4" fill="#D98B8B" stroke="#6B3D36" stroke-width="2"/><circle cx="77" cy="45" r="3" fill="#111827"/><path d="M28 67Q17 72 15 84L30 91L42 78M56 73Q46 81 47 91L64 93L72 79" fill="#8C6550" stroke="#402D24" stroke-width="3" stroke-linejoin="round"/><path d="M16 84l-7 7m11-6-2 9m27-4-5 7m11-8-1 9" stroke="#E8D6B8" stroke-width="3" stroke-linecap="round"/><path d="M28 42Q18 31 10 38M42 31Q37 20 29 19" fill="none" stroke="#402D24" stroke-width="3" stroke-linecap="round"/><path d="M10 18L5 11M17 17L16 8" stroke="#6B7280" stroke-width="2"/></svg>`,
+      "るびー": `<svg viewBox="0 0 110 100" aria-label="るびー（上面が平らな赤いカット宝石）"><path d="M20 28L90 28L102 48L56 91L8 48Z" fill="#C8102E" stroke="#720D22" stroke-width="3" stroke-linejoin="round"/><path d="M20 28L43 48L8 48Z" fill="#F43F5E"/><path d="M20 28L90 28L68 48L43 48Z" fill="#FB7185"/><path d="M90 28L102 48L68 48Z" fill="#9F1239"/><path d="M8 48L43 48L56 91Z" fill="#BE123C"/><path d="M43 48L68 48L56 91Z" fill="#F43F5E"/><path d="M68 48L102 48L56 91Z" fill="#881337"/><path d="M25 34L40 34L22 44" fill="none" stroke="#FFE4E6" stroke-width="4" stroke-linecap="round"/></svg>`,
+      "れいぞうこ": `<svg viewBox="0 0 100 100" aria-label="れいぞうこ"><rect x="25" y="8" width="50" height="84" rx="6" fill="#DCEAF2" stroke="#526B7A" stroke-width="3"/><path d="M25 43h50" stroke="#526B7A" stroke-width="3"/><path d="M64 20v14m0 18v28" stroke="#64748B" stroke-width="4" stroke-linecap="round"/><path d="M32 15h36" stroke="#FFF" stroke-width="3" opacity=".8"/></svg>`,
+      "まくら": `<svg viewBox="0 0 100 100" aria-label="まくら"><path d="M14 35Q14 22 29 24Q50 31 71 24Q86 22 86 35L83 70Q82 82 68 78Q50 71 32 78Q18 82 17 70Z" fill="#BFDBFE" stroke="#1D4ED8" stroke-width="3"/><path d="M26 34Q50 42 74 34M25 68Q50 60 75 68" fill="none" stroke="#60A5FA" stroke-width="2.5"/></svg>`,
+      "ねぎ": `<svg viewBox="0 0 100 100" aria-label="ねぎ"><path d="M47 85Q39 51 24 17Q42 31 50 53Q51 27 69 10Q65 48 56 85Z" fill="#4D9B50" stroke="#27632A" stroke-width="3"/><path d="M45 85Q47 67 50 54Q55 70 59 85Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/><path d="M40 85Q50 78 62 85L67 93H34Z" fill="#E5E7EB" stroke="#94A3B8" stroke-width="2"/></svg>`,
+      "めだか": `<svg viewBox="0 0 110 100" aria-label="めだか（小さな魚が2匹。左上と右下）"><g stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"><g transform="translate(3 2) scale(.62)"><path d="M14 50Q42 18 75 43L90 30L86 51L90 70L75 58Q42 82 14 50Z" fill="#F59E0B"/><circle cx="29" cy="46" r="3" fill="#111827" stroke="none"/><path d="M49 38l8 12-8 12" fill="none" stroke="#FDE68A" stroke-width="3"/></g><g transform="translate(39 39) scale(.62)"><path d="M14 50Q42 18 75 43L90 30L86 51L90 70L75 58Q42 82 14 50Z" fill="#FBBF24"/><circle cx="29" cy="46" r="3" fill="#111827" stroke="none"/><path d="M49 38l8 12-8 12" fill="none" stroke="#FDE68A" stroke-width="3"/></g></g></svg>`,
+      "あさがお": `<svg viewBox="0 0 100 100" aria-label="あさがお"><path d="M50 88V50M50 67Q25 48 18 65Q33 82 50 67M50 72Q76 48 84 65Q68 84 50 72" fill="#4D9B50" stroke="#27632A" stroke-width="3"/><path d="M50 16Q58 29 76 28Q65 43 72 54Q55 52 50 69Q45 52 28 54Q35 43 24 28Q42 29 50 16Z" fill="#A78BFA" stroke="#6D28D9" stroke-width="3"/><circle cx="50" cy="43" r="8" fill="#FDE68A"/></svg>`,
+      "ごま": `<svg viewBox="0 0 100 100" aria-label="ごま（白と黒の小さなごまの粒）"><g stroke="#8A6A3A" stroke-width="1.2"><ellipse cx="19" cy="30" rx="3.2" ry="6" transform="rotate(-28 19 30)" fill="#F8F4E8"/><ellipse cx="37" cy="18" rx="3" ry="5.5" transform="rotate(22 37 18)" fill="#292524"/><ellipse cx="59" cy="25" rx="3" ry="6" transform="rotate(-18 59 25)" fill="#F8F4E8"/><ellipse cx="81" cy="19" rx="3" ry="5.5" transform="rotate(28 81 19)" fill="#292524"/><ellipse cx="28" cy="53" rx="3" ry="6" transform="rotate(18 28 53)" fill="#292524"/><ellipse cx="49" cy="47" rx="3.2" ry="6" transform="rotate(-25 49 47)" fill="#F8F4E8"/><ellipse cx="72" cy="51" rx="3" ry="5.5" transform="rotate(20 72 51)" fill="#292524"/><ellipse cx="15" cy="78" rx="3" ry="5.5" transform="rotate(-20 15 78)" fill="#F8F4E8"/><ellipse cx="40" cy="78" rx="3" ry="6" transform="rotate(25 40 78)" fill="#292524"/><ellipse cx="62" cy="75" rx="3" ry="5.5" transform="rotate(-15 62 75)" fill="#F8F4E8"/><ellipse cx="85" cy="81" rx="3" ry="6" transform="rotate(24 85 81)" fill="#292524"/><ellipse cx="91" cy="43" rx="3" ry="5.5" transform="rotate(-22 91 43)" fill="#F8F4E8"/></g></svg>`,
+      "げた": `<svg viewBox="0 0 110 100" aria-label="げた（木の台の下に二本の歯、上に鼻緒がある日本の下駄）"><g transform="rotate(-14 55 48)"><path d="M24 15Q55 7 86 15L91 62Q88 72 55 76Q22 72 19 62Z" fill="#D6A04B" stroke="#75451E" stroke-width="4"/><path d="M26 24Q55 17 84 24" fill="none" stroke="#F6D18B" stroke-width="3"/><path d="M55 20L55 45M55 45L35 34M55 45L75 34" fill="none" stroke="#7C2D12" stroke-width="5" stroke-linecap="round"/><path d="M49 20Q55 14 61 20" fill="none" stroke="#7C2D12" stroke-width="4" stroke-linecap="round"/><path d="M30 68L29 88L43 88L47 72M63 72L67 88L81 88L80 68" fill="#8A542B" stroke="#573318" stroke-width="3.5" stroke-linejoin="round"/></g></svg>`,
+      "なまず": `<svg viewBox="0 0 100 100" aria-label="なまず"><path d="M13 53Q35 26 75 42L89 28L85 53L90 77L74 63Q35 82 13 53Z" fill="#9CA3AF" stroke="#475569" stroke-width="3"/><circle cx="28" cy="47" r="3" fill="#111827"/><path d="M25 56q-13 10-18 1m20 2q-8 15-16 12" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/><path d="M49 39q-3-12 8-16" fill="none" stroke="#64748B" stroke-width="3"/></svg>`,
+      "ぬの": `<svg viewBox="0 0 100 100" aria-label="ぬの"><path d="M20 18L80 25L74 82L15 74Z" fill="#60A5FA" stroke="#1D4ED8" stroke-width="3"/><path d="M28 25L24 68M39 27L35 70M50 29L46 72M61 30L57 74" stroke="#DBEAFE" stroke-width="3"/><path d="M20 18l-5 56 59 8 6-57" fill="none" stroke="#1E40AF" stroke-width="2"/></svg>`,
+      "のり": `<svg viewBox="0 0 100 100" aria-label="のり"><rect x="22" y="13" width="56" height="74" rx="4" fill="#14532D" stroke="#052E16" stroke-width="3"/><path d="M29 20h42v60H29z" fill="#166534"/><path d="M35 25v48m10-48v48m10-48v48m10-48v48" stroke="#4D7C0F" stroke-width="2" opacity=".7"/><path d="M25 16h50" stroke="#86EFAC" stroke-width="3"/></svg>`,
+      "こま": `<svg viewBox="0 0 110 100" aria-label="こま（赤い円すい形の独楽。黄色い細い模様）"><ellipse cx="55" cy="30" rx="10" ry="6" fill="#9A5B2B" stroke="#4B2E19" stroke-width="3"/><path d="M50 30L47 16Q55 8 63 16L60 30" fill="#B8793E" stroke="#4B2E19" stroke-width="3"/><path d="M55 29C29 29 18 39 21 52Q27 76 55 87Q83 76 89 52C92 39 81 29 55 29Z" fill="#D94835" stroke="#7F1D1D" stroke-width="3"/><path d="M23 48Q55 59 87 48M29 64Q55 76 81 64" fill="none" stroke="#F9D66B" stroke-width="3"/><path d="M55 87L55 96" stroke="#6B7280" stroke-width="5" stroke-linecap="round"/><path d="M37 34Q55 40 73 34" fill="none" stroke="#FCA5A5" stroke-width="2.5"/></svg>`,
+      "すな": `<svg viewBox="0 0 100 100" aria-label="すな"><path d="M12 76Q25 56 42 66Q59 42 77 62Q89 67 91 82H9Z" fill="#E8C27A" stroke="#A16207" stroke-width="3"/><g fill="#B7791F"><circle cx="27" cy="73" r="2"/><circle cx="55" cy="67" r="2"/><circle cx="73" cy="76" r="2"/><circle cx="44" cy="80" r="2"/></g></svg>`,
+      "つみき": `<svg viewBox="0 0 100 100" aria-label="つみき"><rect x="17" y="55" width="30" height="28" rx="3" fill="#F87171" stroke="#991B1B" stroke-width="3"/><rect x="51" y="55" width="31" height="28" rx="3" fill="#60A5FA" stroke="#1D4ED8" stroke-width="3"/><rect x="34" y="24" width="32" height="28" rx="3" fill="#FACC15" stroke="#A16207" stroke-width="3"/><path d="M43 24v28m8-28v28" stroke="#FDE68A" stroke-width="2"/></svg>`,
+      "ぷーる": `<svg viewBox="0 0 100 100" aria-label="ぷーる"><path d="M12 35h76l-8 49H20Z" fill="#38BDF8" stroke="#075985" stroke-width="3"/><path d="M17 48q10-7 20 0t20 0t20 0" fill="none" stroke="#E0F2FE" stroke-width="4"/><path d="M22 62q10-7 20 0t20 0t20 0" fill="none" stroke="#E0F2FE" stroke-width="4"/><path d="M20 27h60" stroke="#64748B" stroke-width="5" stroke-linecap="round"/></svg>`,
+      "たけのこ": `<svg viewBox="0 0 100 100" aria-label="たけのこ"><path d="M50 10Q76 40 78 79Q50 94 22 79Q24 40 50 10Z" fill="#B9A36A" stroke="#6B5B2B" stroke-width="3"/><path d="M50 14L40 43L60 43Z M37 45L27 69L49 64Z M63 45L73 69L51 64Z" fill="#D6C28A" stroke="#6B5B2B" stroke-width="2"/><path d="M29 78h42" stroke="#6B5B2B" stroke-width="3"/></svg>`,
+      "びわ": `<svg viewBox="0 0 100 100" aria-label="びわ"><path d="M50 23Q70 13 80 37Q88 65 58 84Q31 91 19 64Q10 38 30 28Q40 23 50 23Z" fill="#F59E0B" stroke="#B45309" stroke-width="3"/><path d="M49 25Q56 10 74 12Q66 29 50 31Z" fill="#4D9B50" stroke="#27632A" stroke-width="2"/><path d="M49 28q-4-10-1-16" stroke="#78350F" stroke-width="3" fill="none"/></svg>`,
+      "そら": `<svg viewBox="0 0 110 100" aria-label="そら（青空と白い雲）"><rect x="5" y="7" width="100" height="86" rx="12" fill="#55B8F2"/><path d="M20 64Q10 63 12 52Q14 42 26 43Q30 26 47 30Q60 32 61 46Q76 39 84 50Q98 51 96 64Q94 74 82 74H24Q17 74 20 64Z" fill="#FFF" stroke="#DCEFFC" stroke-width="2.5"/><path d="M18 82Q37 77 54 82T91 82" fill="none" stroke="#BDE7FF" stroke-width="3" stroke-linecap="round"/></svg>`,
+      "けむし": `<svg viewBox="0 0 120 100" aria-label="けむし（細長い緑色の体に茶色い毛が生えた毛虫）"><g stroke-linejoin="round" stroke-linecap="round"><path d="M13 69Q18 56 29 59Q38 43 49 54Q59 39 70 51Q81 40 91 53Q104 53 108 67Q103 79 91 76Q80 87 69 75Q58 87 47 75Q35 85 25 73Q16 78 13 69Z" fill="#83B94B" stroke="#47752D" stroke-width="2.5"/><g fill="#A4D46B" stroke="#47752D" stroke-width="1.5"><ellipse cx="29" cy="65" rx="8" ry="10"/><ellipse cx="45" cy="63" rx="8" ry="10"/><ellipse cx="61" cy="61" rx="8" ry="10"/><ellipse cx="77" cy="61" rx="8" ry="10"/><ellipse cx="92" cy="64" rx="8" ry="10"/></g><circle cx="104" cy="61" r="10" fill="#76AD42" stroke="#47752D" stroke-width="2.5"/><circle cx="108" cy="58" r="1.8" fill="#24351D"/><path d="M15 58L10 49M26 53L24 42M39 51L41 40M53 49L56 38M68 47L72 37M83 48L88 38M97 53L104 44M23 76L18 85M39 76L37 87M56 75L56 86M73 75L77 85M90 75L96 84" stroke="#8A5A32" stroke-width="2.2"/><path d="M18 60L14 54M43 55L42 49M66 53L67 47M87 55L90 49" stroke="#D4A06A" stroke-width="1.4"/></g></svg>`,
+      "ぐみ": `<svg viewBox="0 0 110 100" aria-label="ぐみ（くまの形をしたカラフルなお菓子のグミ）"><g stroke-linejoin="round" stroke-width="2.5"><g transform="translate(7 12) rotate(-12 25 38)"><path d="M12 24Q4 18 8 10Q14 4 21 13Q29 5 36 11Q42 18 35 25Q43 35 39 53Q36 70 22 72Q8 70 5 54Q2 36 12 24Z" fill="#F04458" stroke="#A51F35"/><ellipse cx="12" cy="13" rx="5" ry="7" fill="#FF7180" stroke="#A51F35"/><ellipse cx="33" cy="13" rx="5" ry="7" fill="#FF7180" stroke="#A51F35"/><path d="M12 36Q20 29 29 36L31 53Q21 61 12 53Z" fill="#FF8792" opacity=".65" stroke="none"/><path d="M13 30Q18 26 22 30" fill="none" stroke="#FFD1D5" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(58 7) rotate(10 23 38)"><path d="M12 24Q4 18 8 10Q14 4 21 13Q29 5 36 11Q42 18 35 25Q43 35 39 53Q36 70 22 72Q8 70 5 54Q2 36 12 24Z" fill="#F6B52E" stroke="#A66A13"/><ellipse cx="12" cy="13" rx="5" ry="7" fill="#FFD36B" stroke="#A66A13"/><ellipse cx="33" cy="13" rx="5" ry="7" fill="#FFD36B" stroke="#A66A13"/><path d="M12 36Q20 29 29 36L31 53Q21 61 12 53Z" fill="#FFE09A" opacity=".7" stroke="none"/><path d="M13 30Q18 26 22 30" fill="none" stroke="#FFF2C9" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(34 43) scale(.72)"><path d="M12 24Q4 18 8 10Q14 4 21 13Q29 5 36 11Q42 18 35 25Q43 35 39 53Q36 70 22 72Q8 70 5 54Q2 36 12 24Z" fill="#39A96B" stroke="#17633D"/><ellipse cx="12" cy="13" rx="5" ry="7" fill="#72D69A" stroke="#17633D"/><ellipse cx="33" cy="13" rx="5" ry="7" fill="#72D69A" stroke="#17633D"/><path d="M12 36Q20 29 29 36L31 53Q21 61 12 53Z" fill="#A5EBC0" opacity=".7" stroke="none"/><path d="M13 30Q18 26 22 30" fill="none" stroke="#D8FBE5" stroke-width="3" stroke-linecap="round"/></g></g></svg>`,
+      "みかん": `<svg viewBox="0 0 110 100" aria-label="みかん（葉っぱのついたオレンジ色のみかん）"><path d="M52 22Q22 16 15 48Q8 81 43 88Q78 95 91 64Q100 31 68 22Q59 19 52 22Z" fill="#F28C28" stroke="#B45309" stroke-width="3"/><path d="M54 23Q54 12 65 8Q77 6 83 15Q68 14 58 28Z" fill="#4D9B50" stroke="#27632A" stroke-width="2.5"/><path d="M51 24Q43 18 36 19" stroke="#8B5A2B" stroke-width="3" fill="none"/><path d="M28 45Q35 31 49 31" stroke="#FFD18A" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+      "れもん": `<svg viewBox="0 0 110 100" aria-label="れもん（黄色い細長いレモン）"><path d="M12 52Q26 17 55 23Q83 15 98 49Q83 83 55 78Q27 87 12 52Z" fill="#F7D43A" stroke="#B58A12" stroke-width="3"/><path d="M14 52L5 44L9 57L15 62M96 49L105 42L101 55L95 60" fill="#F7D43A" stroke="#B58A12" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 37Q50 27 69 34" fill="none" stroke="#FFF2A6" stroke-width="5" stroke-linecap="round"/></svg>`,
+      "らいおん": `<svg viewBox="0 0 110 100" aria-label="らいおん（たてがみのあるライオン）"><circle cx="54" cy="51" r="40" fill="#B96A25" stroke="#7C3F16" stroke-width="3"/><path d="M30 31Q54 17 78 31Q91 49 78 72Q55 88 31 72Q18 51 30 31Z" fill="#F5C56B" stroke="#9A5B20" stroke-width="2.5"/><circle cx="41" cy="47" r="3.5" fill="#38251B"/><circle cx="67" cy="47" r="3.5" fill="#38251B"/><path d="M49 57Q54 52 59 57L54 63Z" fill="#70402A"/><path d="M54 63Q48 70 42 65M54 63Q60 70 66 65" fill="none" stroke="#70402A" stroke-width="2.5" stroke-linecap="round"/><path d="M35 40Q41 35 47 40M61 40Q67 35 73 40" fill="none" stroke="#9A5B20" stroke-width="2.5"/></svg>`,
+      "きりん": `<svg viewBox="0 0 110 100" aria-label="きりん（長い首と黄色い体に茶色い模様のあるキリン）"><path d="M39 87L43 45Q45 32 59 31L68 35L65 87Z" fill="#F4C34E" stroke="#A66A1B" stroke-width="3"/><path d="M51 38L51 14Q52 7 65 8Q80 9 82 23L76 39Z" fill="#F4C34E" stroke="#A66A1B" stroke-width="3"/><path d="M59 9L58 2M73 10L77 3" stroke="#A66A1B" stroke-width="3" stroke-linecap="round"/><circle cx="72" cy="21" r="2.5" fill="#2D241B"/><path d="M78 28L90 31L79 35Z" fill="#E9A83A" stroke="#A66A1B" stroke-width="2"/><g fill="#A66A1B"><path d="M44 49l11-4 5 9-12 6Z M61 62l9-5 5 10-12 5Z M42 73l10-5 5 9-13 6Z M66 14l7-2 4 7-8 4Z"/></g><path d="M42 86v9M62 86v9" stroke="#A66A1B" stroke-width="4"/></svg>`,
+      "めろん": `<svg viewBox="0 0 110 100" aria-label="めろん（網目模様のある緑色のメロン）"><ellipse cx="54" cy="54" rx="40" ry="34" fill="#8BCB65" stroke="#3F7D37" stroke-width="3"/><path d="M18 53Q54 18 90 53M20 64Q54 31 88 64M31 81Q54 48 77 81M54 20Q25 54 54 88M42 22Q67 54 42 86M66 22Q40 54 66 86" fill="none" stroke="#D7E9A0" stroke-width="2.5"/><path d="M52 20Q53 12 63 10" stroke="#6B8E35" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+      "ぷりん": `<svg viewBox="0 0 110 100" aria-label="ぷりん（カラメルのかかった黄色いプリン）"><path d="M28 39Q27 32 37 29H73Q83 32 82 39L75 80Q55 91 35 80Z" fill="#F6C453" stroke="#A66A1B" stroke-width="3"/><path d="M28 39Q55 49 82 39L80 49Q55 59 30 49Z" fill="#9B5529" stroke="#713B20" stroke-width="2.5"/><ellipse cx="55" cy="81" rx="22" ry="6" fill="#E5A93B"/><path d="M37 31Q55 21 73 31Q65 38 55 37Q44 38 37 31Z" fill="#B96B32"/><path d="M43 51L39 72" stroke="#FFE7A1" stroke-width="3" stroke-linecap="round"/></svg>`,
+      "ふうせん": `<svg viewBox="0 0 110 100" aria-label="ふうせん（赤い丸い風船とひも）"><path d="M55 8Q22 7 22 42Q22 67 49 73L55 82L61 73Q88 67 88 42Q88 7 55 8Z" fill="#F05A70" stroke="#A9233A" stroke-width="3"/><path d="M55 82Q47 89 58 94Q66 97 60 100" fill="none" stroke="#64748B" stroke-width="2.5"/><path d="M37 22Q29 34 34 46" fill="none" stroke="#FFC2CC" stroke-width="5" stroke-linecap="round"/></svg>`,
+      "しんかんせん": `<svg viewBox="0 0 130 100" aria-label="しんかんせん（白と青の長い先頭車両）"><path d="M10 63Q22 49 49 43L106 24Q118 22 121 34L118 75H16Q7 73 10 63Z" fill="#F8FAFC" stroke="#64748B" stroke-width="3"/><path d="M44 46L105 27Q114 25 116 35L114 48L43 60Z" fill="#60A5FA"/><path d="M15 66H118" stroke="#1D4ED8" stroke-width="5"/><path d="M79 38L105 31Q111 30 112 37L110 43L77 50Z" fill="#BFE6FF" stroke="#2563EB" stroke-width="2"/><circle cx="39" cy="77" r="7" fill="#334155"/><circle cx="94" cy="77" r="7" fill="#334155"/></svg>`,
+      "ぱん": `<svg viewBox="0 0 110 100" aria-label="ぱん（こんがり焼けた食パン）"><path d="M20 79V42Q20 17 55 17Q90 17 90 42V79Q90 88 80 88H30Q20 88 20 79Z" fill="#D99545" stroke="#8B542B" stroke-width="3"/><path d="M29 75V43Q29 26 55 26Q81 26 81 43V75Z" fill="#F8D9A0" stroke="#EAB96F" stroke-width="2.5"/><path d="M35 37Q55 27 75 37" fill="none" stroke="#FFF0CF" stroke-width="4" stroke-linecap="round"/></svg>`,
+      "ぺんぎん": `<svg viewBox="0 0 110 100" aria-label="ぺんぎん（黒い背中と白いおなかのペンギン）"><ellipse cx="54" cy="53" rx="31" ry="40" fill="#263746" stroke="#111827" stroke-width="3"/><ellipse cx="54" cy="59" rx="21" ry="29" fill="#F8FAFC"/><path d="M29 43Q10 48 20 77Q30 79 37 63M79 43Q98 48 88 77Q78 79 71 63" fill="#263746" stroke="#111827" stroke-width="3"/><circle cx="44" cy="34" r="3" fill="#111827"/><circle cx="64" cy="34" r="3" fill="#111827"/><path d="M48 42L60 42L54 50Z" fill="#F4A62A" stroke="#A66A1B" stroke-width="1.5"/><path d="M40 90L30 96L48 96M67 90L77 96L60 96" fill="#F4A62A" stroke="#A66A1B" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    };
+    // 添付のイラスト一覧にある12語は、一覧とゲーム内で同じ絵文字を使用する。
+    const PRIORITY_EMOJI_WORDS = new Set([
+      "ぽてと", "ぷーる", "みかん", "れもん", "らいおん", "きりん",
+      "めろん", "ぷりん", "ふうせん", "しんかんせん", "ぱん", "ぺんぎん"
+    ]);
+
+    function renderWordIllustration(item, compact = false) {
+      const word = String(item.word || "").trim();
+      // 添付画像にある言葉は専用SVGより辞書の絵文字を優先し、一覧と同じ絵にそろえる。
+      const usePriorityEmoji = PRIORITY_EMOJI_WORDS.has(word);
+      const customArt = !usePriorityEmoji && Object.prototype.hasOwnProperty.call(CUSTOM_WORD_ART, word)
+        ? CUSTOM_WORD_ART[word]
+        : null;
+      const art = customArt !== null
+        ? customArt.replace("<svg ", '<svg class="custom-word-svg" ')
+        : `<span class="art-emoji" aria-hidden="true">${item.emoji || "❔"}</span>`;
+      return `<span class="word-illustration ${compact ? "train-word-art" : ""}" data-word="${word}" data-custom-art="${customArt !== null ? "true" : "false"}" role="img" aria-label="${word}のイラスト">${art}</span>`;
+    }
 
     /**
      * しりとり文字正規化ルール：
@@ -766,6 +1125,8 @@
       };
     }
 
+    // 「ん」で終わる言葉は列車の正解ルートには使わず、ダミー専用にする
+    const ENDING_N_WORDS = WORD_DICTIONARY.filter(item => item.word.endsWith("ん"));
     // 末尾が「ん」でない有効単語リスト
     const VALID_WORDS = WORD_DICTIONARY.filter(item => !item.word.endsWith("ん"));
 
@@ -776,6 +1137,59 @@
       if (!WORDS_BY_FIRST_CHAR[first]) WORDS_BY_FIRST_CHAR[first] = [];
       WORDS_BY_FIRST_CHAR[first].push(item);
     });
+
+    // くり返し遊ぶほど、まだ出ていない言葉・組み合わせを優先する使用履歴
+    // localStorage が使えない環境でも、メモリ上の履歴だけで動作する
+    const WORD_USAGE_STORAGE_KEY = "shiritori-ressha-usage-v2";
+    function loadUsageStats() {
+      const empty = { words: {}, pairs: {}, triples: {} };
+      try {
+        const saved = JSON.parse(localStorage.getItem(WORD_USAGE_STORAGE_KEY) || "null");
+        if (!saved || typeof saved !== "object") return empty;
+        return {
+          words: saved.words && typeof saved.words === "object" ? saved.words : {},
+          pairs: saved.pairs && typeof saved.pairs === "object" ? saved.pairs : {},
+          triples: saved.triples && typeof saved.triples === "object" ? saved.triples : {}
+        };
+      } catch (error) {
+        return empty;
+      }
+    }
+    const usageStats = loadUsageStats();
+
+    function usageCount(map, key) {
+      const value = Number(map[key] || 0);
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    function noveltyOrder(items, penaltyFor) {
+      return items
+        .map(item => ({ item, score: penaltyFor(item) + Math.random() * 0.8 }))
+        .sort((a, b) => a.score - b.score)
+        .map(entry => entry.item);
+    }
+
+    function recordChainUsage(chain, dummyItems = []) {
+      chain.forEach((item, index) => {
+        usageStats.words[item.word] = usageCount(usageStats.words, item.word) + 1;
+        if (index > 0) {
+          const pairKey = `${chain[index - 1].word}>${item.word}`;
+          usageStats.pairs[pairKey] = usageCount(usageStats.pairs, pairKey) + 1;
+        }
+        if (index > 1) {
+          const tripleKey = `${chain[index - 2].word}>${chain[index - 1].word}>${item.word}`;
+          usageStats.triples[tripleKey] = usageCount(usageStats.triples, tripleKey) + 1;
+        }
+      });
+      dummyItems.forEach(item => {
+        usageStats.words[item.word] = usageCount(usageStats.words, item.word) + 1;
+      });
+      try {
+        localStorage.setItem(WORD_USAGE_STORAGE_KEY, JSON.stringify(usageStats));
+      } catch (error) {
+        // 保存できない端末でもゲームは続行できる
+      }
+    }
 
     const STAGE_CONFIG = {
       1: { cars: 5, platform: "1ばんせん" },
@@ -793,7 +1207,8 @@
     }
 
     function getStageTimeLimit(attempt) {
-      return attempt >= 6 ? 60 : 120; // 6〜10回目は1分（60秒）、1〜5回目は2分（120秒）
+      if (attempt === MAX_ATTEMPTS) return 45; // 最終列車は45秒
+      return attempt >= 6 ? 60 : 120; // 6〜9回目は1分、1〜5回目は2分
     }
 
     /**
@@ -1154,12 +1569,13 @@
     }
 
     function generateUniqueChain(length, usedWordsSet) {
-      const availableStartWords = shuffleArray(
-        VALID_WORDS.filter(item => !usedWordsSet.has(item.word))
+      const availableStartWords = noveltyOrder(
+        VALID_WORDS.filter(item => !usedWordsSet.has(item.word)),
+        item => usageCount(usageStats.words, item.word) * 2.5
       );
 
       let nodesVisited = 0;
-      const MAX_NODES = 18000;
+      const MAX_NODES = 50000;
 
       function dfs(currentChain, localUsed) {
         if (currentChain.length === length) return currentChain;
@@ -1170,9 +1586,20 @@
         const candidates = WORDS_BY_FIRST_CHAR[nextChar];
         if (!candidates || candidates.length === 0) return null;
 
-        const shuffled = shuffleArray(candidates);
-        for (const cand of shuffled) {
-          if (usedWordsSet.has(cand.word) || localUsed.has(cand.word)) continue;
+        const availableCandidates = noveltyOrder(
+          candidates.filter(cand => !usedWordsSet.has(cand.word) && !localUsed.has(cand.word)),
+          cand => {
+            const pairKey = `${lastWord}>${cand.word}`;
+            const tripleKey = currentChain.length > 1
+              ? `${currentChain[currentChain.length - 2].word}>${lastWord}>${cand.word}`
+              : "";
+            return usageCount(usageStats.triples, tripleKey) * 8
+              + usageCount(usageStats.pairs, pairKey) * 5
+              + usageCount(usageStats.words, cand.word) * 2;
+          }
+        );
+
+        for (const cand of availableCandidates) {
           localUsed.add(cand.word);
           currentChain.push(cand);
           const result = dfs(currentChain, localUsed);
@@ -1195,11 +1622,11 @@
 
     /**
      * =========================================================
-     * 4. Web Audio API 効果音マネージャー（初期設定必ずON）
+     * 4. Web Audio API 効果音マネージャー（初期設定OFF）
      * =========================================================
      */
     const SoundManager = {
-      enabled: true,
+      enabled: false,
       ctx: null,
 
       init() {
@@ -1323,6 +1750,51 @@
         osc.stop(now + 0.11);
       },
 
+      // 駅のホームをイメージした、明るく軽快なオリジナル発車メロディ
+      playStationMelody(attempt, stage) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const isFinal = attempt >= MAX_ATTEMPTS && stage === 3;
+        // テンポは従来どおり。音符の数を約2倍に増やして、メロディ自体を長くする。
+        const notes = isFinal
+          ? [659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98,
+             1396.91, 1318.51, 1567.98, 1760.00, 1567.98, 1975.53]
+          : stage === 1
+            ? [587.33, 739.99, 880, 1174.66, 1046.5,
+               880, 987.77, 1174.66, 1318.51, 1174.66]
+            : stage === 2
+              ? [659.25, 783.99, 987.77, 1174.66,
+                 987.77, 1174.66, 1318.51, 1174.66]
+              : [698.46, 880, 1046.5, 1318.51,
+                 1174.66, 1046.5, 1174.66, 1396.91];
+        // 1音ごとの間隔と長さは変更しない（ゆっくりにしない）。
+        const step = isFinal ? 0.28 : 0.26;
+        notes.forEach((freq, i) => {
+          const start = now + i * step;
+          const dur = i === notes.length - 1 ? (isFinal ? 0.84 : 0.60) : 0.32;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const overtone = this.ctx.createOscillator();
+          const overtoneGain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(isFinal ? 0.13 : 0.11, start + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          overtone.type = "triangle";
+          overtone.frequency.setValueAtTime(freq * 2, start);
+          overtoneGain.gain.setValueAtTime(0.001, start);
+          overtoneGain.gain.linearRampToValueAtTime(0.035, start + 0.02);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.001, start + dur * 0.8);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          overtone.connect(overtoneGain); overtoneGain.connect(this.ctx.destination);
+          osc.start(start); osc.stop(start + dur + 0.02);
+          overtone.start(start); overtone.stop(start + dur + 0.02);
+        });
+      },
+
       // 力強い汽笛音（ポォーーーッ！）
       playWhistle() {
         if (!this.enabled) return;
@@ -1349,6 +1821,149 @@
           gain.connect(this.ctx.destination);
           osc.start(now);
           osc.stop(now + 0.84);
+        });
+      },
+
+      // 賞状が現れるときの、速く軽快なファンファーレ。最終列車は豪華さも保つ。
+      playCertificateFanfare(isFinal = false) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 短い音符をテンポよく連ねる。通常賞状は明るいトランペット風、
+        // 最終列車は音数・厚み・フィナーレを増やして祝典らしくする。
+        const melody = isFinal
+          ? [
+              523.25, 659.25, 783.99, 1046.50, 987.77, 783.99,
+              880.00, 1046.50, 1318.51, 1174.66, 1396.91, 1567.98,
+              1760.00, 1567.98, 1975.53, 2093.00
+            ]
+          : [
+              659.25, 783.99, 987.77, 783.99, 880.00,
+              1046.50, 1318.51, 1174.66, 1567.98, 1318.51
+            ];
+        const step = isFinal ? 0.145 : 0.15;
+        const noteDuration = isFinal ? 0.19 : 0.18;
+        const baseVolume = isFinal ? 0.105 : 0.095;
+
+        melody.forEach((freq, i) => {
+          const start = now + i * step;
+          // 軽快な短い音。少しだけアタックを立ててファンファーレ感を出す。
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const overtone = this.ctx.createOscillator();
+          const overtoneGain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(baseVolume, start + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + noteDuration);
+          overtone.type = "triangle";
+          overtone.frequency.setValueAtTime(freq * 2, start);
+          overtoneGain.gain.setValueAtTime(0.001, start);
+          overtoneGain.gain.linearRampToValueAtTime(isFinal ? 0.035 : 0.027, start + 0.015);
+          overtoneGain.gain.exponentialRampToValueAtTime(0.001, start + noteDuration * 0.82);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          overtone.connect(overtoneGain); overtoneGain.connect(this.ctx.destination);
+          osc.start(start); osc.stop(start + noteDuration + 0.02);
+          overtone.start(start); overtone.stop(start + noteDuration + 0.02);
+
+          // 最終列車は各音に明るい和音の厚みを少し加える。
+          if (isFinal && i % 2 === 0) {
+            const harmony = this.ctx.createOscillator();
+            const harmonyGain = this.ctx.createGain();
+            harmony.type = "triangle";
+            harmony.frequency.setValueAtTime(freq * 1.25, start);
+            harmonyGain.gain.setValueAtTime(0.001, start);
+            harmonyGain.gain.linearRampToValueAtTime(0.035, start + 0.02);
+            harmonyGain.gain.exponentialRampToValueAtTime(0.001, start + noteDuration);
+            harmony.connect(harmonyGain); harmonyGain.connect(this.ctx.destination);
+            harmony.start(start); harmony.stop(start + noteDuration + 0.02);
+          }
+        });
+
+        const melodyEnd = (melody.length - 1) * step + noteDuration;
+        // 最後は明るい和音で締める。通常は短く、最終列車は厚く長く豪華に。
+        const finalStart = now + melodyEnd + 0.025;
+        const finalChord = isFinal
+          ? [392.00, 523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98, 1975.53]
+          : [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        finalChord.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i < 2 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, finalStart);
+          gain.gain.setValueAtTime(0.001, finalStart);
+          gain.gain.linearRampToValueAtTime(isFinal ? (i < 2 ? 0.085 : 0.060) : 0.065, finalStart + 0.045);
+          gain.gain.setValueAtTime(isFinal ? (i < 2 ? 0.085 : 0.060) : 0.065, finalStart + (isFinal ? 0.48 : 0.22));
+          gain.gain.exponentialRampToValueAtTime(0.001, finalStart + (isFinal ? 1.25 : 0.62));
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(finalStart); osc.stop(finalStart + (isFinal ? 1.28 : 0.65));
+        });
+
+        // 最終列車だけ、フィナーレに高音のきらめきを重ねて華やかにする。
+        if (isFinal) {
+          [1567.98, 1975.53, 2349.32, 2637.02, 3135.96].forEach((freq, i) => {
+            const start = finalStart + 0.06 + i * 0.075;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.055, start + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.48);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(start); osc.stop(start + 0.50);
+          });
+          // 祝典らしい低音アクセントを2回だけ軽く加える。
+          [0, 0.72].forEach((offset) => {
+            const start = finalStart + offset;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(130, start);
+            osc.frequency.exponentialRampToValueAtTime(65, start + 0.22);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+            osc.connect(gain); gain.connect(this.ctx.destination);
+            osc.start(start); osc.stop(start + 0.28);
+          });
+        }
+      },
+
+      // 花火の「ドンッ！」と、きらきらした余韻
+      playFireworkBurst() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const noiseLength = Math.floor(this.ctx.sampleRate * 0.22);
+        const buffer = this.ctx.createBuffer(1, noiseLength, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < noiseLength; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / noiseLength);
+        const noise = this.ctx.createBufferSource();
+        const filter = this.ctx.createBiquadFilter();
+        const noiseGain = this.ctx.createGain();
+        noise.buffer = buffer;
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(900, now);
+        noiseGain.gain.setValueAtTime(0.20, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(this.ctx.destination);
+        noise.start(now); noise.stop(now + 0.23);
+        [880, 1174.66, 1567.98].forEach((freq, i) => {
+          const start = now + 0.035 + i * 0.045;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.055, start + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(start); osc.stop(start + 0.44);
         });
       },
 
@@ -1423,6 +2038,7 @@
       stageTimeLimit: 120,
       usedWords: new Set(),     // 1プレイ中に使用済みの単語（重複防止）
       lastAttemptWords: new Set(), // 直前の挑戦で使った単語（タイムオーバー再挑戦時に違うカードにするため）
+      nDummyStage: 0,           // 8回目以降、ランダムに選んだ1ステージだけ「ん」カードを混ぜる
       train: [],
       hand: [],
       timeLeft: 120,
@@ -1487,7 +2103,23 @@
     }
 
     function updateSoundButtons() {
-      document.querySelectorAll(".sound-toggle-btn").forEach(btn => {
+      const galleryEl = document.getElementById("illustration-gallery");
+    const galleryGridEl = document.getElementById("illustration-gallery-grid");
+    function openIllustrationGallery() {
+      const galleryWords = WORD_DICTIONARY;
+      // ゲーム内カードと共通の描画関数を使い、専用SVGも一覧に表示する。
+      galleryGridEl.innerHTML = galleryWords.map(item => {
+        const word = String(item.word || "").trim();
+        return `<div class="gallery-word-card">${renderWordIllustration(item)}<span class="gallery-word-label">${word}</span></div>`;
+      }).join("");
+      document.getElementById("gallery-word-count").textContent = galleryWords.length;
+      galleryEl.classList.remove("hidden");
+    }
+    document.getElementById("btn-open-illustration-gallery").addEventListener("click", openIllustrationGallery);
+    document.getElementById("btn-close-illustration-gallery").addEventListener("click", () => galleryEl.classList.add("hidden"));
+    galleryEl.addEventListener("click", (event) => { if (event.target === galleryEl) galleryEl.classList.add("hidden"); });
+
+    document.querySelectorAll(".sound-toggle-btn").forEach(btn => {
         const icon = btn.querySelector(".sound-icon");
         const label = btn.querySelector(".sound-label");
         if (SoundManager.enabled) {
@@ -1504,10 +2136,15 @@
       });
     }
 
+    function getAttemptTrainLabel(attempt) {
+      if (attempt === 1) return "しはつれっしゃ";
+      if (attempt === MAX_ATTEMPTS) return "さいしゅうれっしゃ";
+      return `だい${attempt}れっしゃ`;
+    }
     function updateTitleUI() {
-      elTitleAttemptBadge.textContent = `だい ${state.attempt} かいめ`;
+      elTitleAttemptBadge.textContent = getAttemptTrainLabel(state.attempt);
       const dummyCount = getDummyCount(state.attempt);
-      const timeMin = state.attempt >= 6 ? "1ふん" : "2ふん";
+      const timeMin = state.attempt === MAX_ATTEMPTS ? "45びょう" : (state.attempt >= 6 ? "1ふん" : "2ふん");
       if (dummyCount > 0) {
         elTitleRuleBadge.textContent = `ダミー ${dummyCount}まい ／ じかん ${timeMin}`;
       } else {
@@ -1564,21 +2201,24 @@
       state.totalScore = 0;
       state.usedWords = new Set();
       state.lastAttemptWords = avoidWordsSet ? new Set(avoidWordsSet) : new Set();
+      // 8回目以降は、1〜3番線のうち毎回ランダムに1つだけ「ん」カードを1枚入れる
+      state.nDummyStage = state.attempt >= 8 ? (1 + Math.floor(Math.random() * 3)) : 0;
       elConfettiContainer.innerHTML = "";
 
-      // 出発の汽笛を鳴らし、トップ画面の列車が左へ走り出す0.8秒の演出後に1番線へ移動
-      SoundManager.playWhistle();
+      // まず1番線の画面を表示し、そのあと発車メロディを鳴らす
       if (!screens.title.classList.contains("hidden")) {
         elTitleTrainWrapper.classList.remove("title-train-departing");
         void elTitleTrainWrapper.offsetWidth;
         elTitleTrainWrapper.classList.add("title-train-departing");
+        // トップ画面の列車が左へ出発するときは汽笛を鳴らす
+        SoundManager.playWhistle();
       }
 
       setTimeout(() => {
         state.isStarting = false;
         elTitleTrainWrapper.classList.remove("title-train-departing");
         startStage(1);
-      }, 800);
+      }, 850);
     }
 
     function startStage(stageNum) {
@@ -1614,12 +2254,14 @@
       // 回目に応じたダミー言葉（未使用語から重複なしで選出）
       const dummies = [];
       if (dummyCount > 0) {
-        let unusedPool = shuffleArray(
-          VALID_WORDS.filter(item => !state.usedWords.has(item.word) && !state.lastAttemptWords.has(item.word))
+        let unusedPool = noveltyOrder(
+          VALID_WORDS.filter(item => !state.usedWords.has(item.word) && !state.lastAttemptWords.has(item.word)),
+          item => usageCount(usageStats.words, item.word) * 2.5
         );
         if (unusedPool.length < dummyCount) {
-          unusedPool = shuffleArray(
-            VALID_WORDS.filter(item => !state.usedWords.has(item.word))
+          unusedPool = noveltyOrder(
+            VALID_WORDS.filter(item => !state.usedWords.has(item.word)),
+            item => usageCount(usageStats.words, item.word) * 2.5
           );
         }
         for (let i = 0; i < dummyCount && i < unusedPool.length; i++) {
@@ -1628,6 +2270,26 @@
           state.lastAttemptWords.add(unusedPool[i].word);
         }
       }
+
+      // 8回目以降：選ばれたステージだけ、ダミー1枚を「ん」で終わる言葉に差し替える
+      if (state.attempt >= 8 && state.stage === state.nDummyStage && dummies.length > 0) {
+        const nPool = noveltyOrder(
+          ENDING_N_WORDS.filter(item => !state.lastAttemptWords.has(item.word)),
+          item => usageCount(usageStats.words, item.word) * 2.5
+        );
+        const nItem = nPool[0] || noveltyOrder(ENDING_N_WORDS, item => usageCount(usageStats.words, item.word))[0];
+        if (nItem) {
+          const replaced = dummies[0];
+          state.usedWords.delete(replaced.word);
+          state.lastAttemptWords.delete(replaced.word);
+          dummies[0] = nItem;
+          state.usedWords.add(nItem.word);
+          state.lastAttemptWords.add(nItem.word);
+        }
+      }
+
+      // 出題した言葉と隣り合う組み合わせを記録し、次回以降は未使用のものを優先
+      recordChainUsage(chain, dummies);
 
       const firstCar = { ...chain[0], id: 0, fixed: true };
       const restCars = chain.slice(1).map((item, idx) => ({
@@ -1652,7 +2314,7 @@
       elTrainTrackRow.classList.remove("train-departing");
 
       elHudPlatform.textContent = `${cfg.platform}・${cfg.cars}りょう`;
-      elHudAttemptLabel.textContent = `だい ${state.attempt} かいめ`;
+      elHudAttemptLabel.textContent = getAttemptTrainLabel(state.attempt);
       elHudDummyLabel.textContent = dummyCount > 0 ? `ダミー +${dummyCount}` : "";
       elHudScore.textContent = state.totalScore;
       updateTimerUI();
@@ -1661,6 +2323,8 @@
       renderTrain();
       renderHand();
       updateGuideMessage();
+      // 番線・カードを画面に出してから発車メロディを再生
+      SoundManager.playStationMelody(state.attempt, stageNum);
       startTimer();
     }
 
@@ -1778,7 +2442,7 @@
 
           el.innerHTML = `
             ${chimneyHtml}
-            <div class="${emojiClass} leading-none mt-1">${car.emoji}</div>
+            <div class="leading-none mt-1">${renderWordIllustration(car, true)}</div>
             <div class="${wordClass} font-extrabold tracking-tight leading-none whitespace-nowrap">${formatWordColored(car.word)}</div>
             ${wheelsHtml}
           `;
@@ -1825,7 +2489,7 @@
         btn.type = "button";
         btn.className = `btn-3d w-full ${isCompact ? "h-full max-h-24 sm:max-h-28" : "h-full max-h-36"} flex flex-col items-center justify-center gap-1 rounded-2xl bg-[#FFFDF5] border-3 sm:border-4 border-[#F59E0B] shadow-[0_5px_0_#D97706] hover:bg-[#FEF3C7] cursor-pointer px-2 py-1`;
         btn.innerHTML = `
-          <span class="${isCompact ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"} leading-none">${card.emoji}</span>
+          <span class="leading-none">${renderWordIllustration(card)}</span>
           <span class="${isCompact ? "text-base sm:text-xl" : "text-xl sm:text-2xl"} font-extrabold tracking-wide whitespace-nowrap">${formatWordColored(card.word)}</span>
         `;
         btn.addEventListener("click", () => coupleCardFromHand(index));
@@ -1965,12 +2629,53 @@
      * 10. しょうじょう（賞状）画面 ＆ スクショカメラ機能
      * =========================================================
      */
+    function spawnFinalFireworks() {
+      const container = document.getElementById("fireworks-container");
+      container.innerHTML = "";
+      const colors = ["#F87171", "#FBBF24", "#34D399", "#60A5FA", "#C084FC", "#FB7185", "#FFFFFF"];
+      let delay = 300;
+      let shotCount = 0;
+      while (shotCount < 10) {
+        const volleySize = Math.min(1 + Math.floor(Math.random() * 3), 10 - shotCount);
+        for (let shot = 0; shot < volleySize; shot++) {
+          const thisDelay = delay + shot * (130 + Math.random() * 150);
+          setTimeout(() => {
+            if (state.attempt !== MAX_ATTEMPTS || screens.certificate.classList.contains("hidden")) return;
+            const burst = document.createElement("div");
+            burst.className = "firework-burst";
+            burst.style.left = `${8 + Math.random() * 84}%`;
+            burst.style.top = `${10 + Math.random() * 48}%`;
+            const core = document.createElement("span");
+            core.className = "firework-core";
+            burst.appendChild(core);
+            const sparks = 20 + Math.floor(Math.random() * 9);
+            for (let i = 0; i < sparks; i++) {
+              const spark = document.createElement("span");
+              const angle = (Math.PI * 2 * i / sparks) + Math.random() * 0.12;
+              const distance = 75 + Math.random() * 85;
+              spark.className = "firework-spark";
+              spark.style.setProperty("--angle", `${angle * 180 / Math.PI}deg`);
+              spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+              spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+              spark.style.setProperty("--spark-color", colors[Math.floor(Math.random() * colors.length)]);
+              burst.appendChild(spark);
+            }
+            container.appendChild(burst);
+            SoundManager.playFireworkBurst();
+            setTimeout(() => burst.remove(), 1100);
+          }, thisDelay);
+        }
+        shotCount += volleySize;
+        delay += volleySize * (130 + Math.random() * 150) + 450 + Math.random() * 950;
+      }
+    }
     function showCertificate() {
       elOverlayClear.classList.add("hidden");
 
       const trainObj = CERT_TRAINS[(state.attempt - 1) % CERT_TRAINS.length];
-      elCertAttemptBadge.textContent = `👑 だい ${state.attempt} かいめ クリア！ 👑`;
+      elCertAttemptBadge.textContent = `✦ ${getAttemptTrainLabel(state.attempt)}クリア ✦`;
       elCertTrainNameBadge.textContent = `🚂 ${trainObj.name}`;
+      screens.certificate.querySelector("#certificate-capture-area").classList.toggle("final-certificate", state.attempt === MAX_ATTEMPTS);
       elCertTotalScore.textContent = state.totalScore;
       elCertTrainContainer.innerHTML = trainObj.svg;
 
@@ -1982,8 +2687,9 @@
       }
 
       spawnConfetti();
-      SoundManager.playFanfare();
       showScreen("certificate");
+      if (state.attempt === MAX_ATTEMPTS) spawnFinalFireworks();
+      SoundManager.playCertificateFanfare(state.attempt === MAX_ATTEMPTS);
     }
 
     function spawnConfetti() {
@@ -2032,6 +2738,13 @@
       bgGrad.addColorStop(1, "#FDE68A");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
+      if (state.attempt === MAX_ATTEMPTS) {
+        const glow = ctx.createRadialGradient(W / 2, H / 2, 90, W / 2, H / 2, 650);
+        glow.addColorStop(0, "rgba(255,255,255,0)");
+        glow.addColorStop(1, "rgba(217,119,6,.24)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+      }
 
       // 2. 金色三重フレーム
       ctx.strokeStyle = "#B45309";
@@ -2045,6 +2758,15 @@
       ctx.strokeStyle = "#D97706";
       ctx.lineWidth = 3;
       ctx.strokeRect(42, 42, W - 84, H - 84);
+      if (state.attempt === MAX_ATTEMPTS) {
+        ctx.strokeStyle = "#A16207"; ctx.lineWidth = 5;
+        ctx.strokeRect(56, 56, W - 112, H - 112);
+        ctx.fillStyle = "#A16207"; ctx.font = "900 34px sans-serif"; ctx.textAlign = "center";
+        for (const x of [115, W - 115]) for (const y of [105, H - 105]) ctx.fillText("✦", x, y);
+        ctx.font = "900 25px sans-serif";
+        ctx.fillText("✦  ❖  ✦  ❖  ✦", W / 2, 70);
+        ctx.fillText("✦  ❖  ✦  ❖  ✦", W / 2, H - 64);
+      }
 
       // 3. 右上金メダルエンブレム描画
       ctx.save();
@@ -2076,12 +2798,15 @@
 
       // クリアバッジ
       const trainObj = CERT_TRAINS[(state.attempt - 1) % CERT_TRAINS.length];
-      ctx.fillStyle = "#1D4ED8";
+      ctx.fillStyle = state.attempt === MAX_ATTEMPTS ? "#FBBF24" : "#1D4ED8";
       roundRectPath(ctx, W / 2 - 270, 152, 540, 54, 27);
       ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
+      ctx.lineWidth = state.attempt === MAX_ATTEMPTS ? 5 : 0;
+      ctx.strokeStyle = "#92400E";
+      if (state.attempt === MAX_ATTEMPTS) ctx.stroke();
+      ctx.fillStyle = state.attempt === MAX_ATTEMPTS ? "#451A03" : "#FFFFFF";
       ctx.font = "900 32px 'M PLUS Rounded 1c', sans-serif";
-      ctx.fillText(`👑 だい ${state.attempt} かいめ クリア！ 👑`, W / 2, 180);
+      ctx.fillText(`✦ ${getAttemptTrainLabel(state.attempt)}クリア ✦`, W / 2, 180);
 
       // 列車名バッジ
       ctx.fillStyle = "#FFFBEB";
@@ -2238,3 +2963,12 @@
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
