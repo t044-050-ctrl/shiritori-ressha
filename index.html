@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>しりとりれっしゃ</title>
-  <meta property="og:title" content="しりとりれっしゃ">
-    <meta property="og:description" content="【１年国語】しりとりをつなげて言葉を学ぶアプリです。">
-    <meta property="og:type" content="website">
+  <title>しりとり れっしゃ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- UD丸ゴシック系フォールバックフォント -->
@@ -311,21 +308,24 @@
       #screen-play > header > div:last-child { grid-column: 2; grid-row: 1; }
       #screen-play > header > div:last-child button { padding: 0.35rem 0.55rem; font-size: 0.72rem; }
 
-      #screen-play > div:nth-of-type(2) {
+      #train-scene {
         flex: none;
-        min-height: 10.5rem;
+        height: 11.5rem;
+        min-height: 11.5rem;
         padding: 1.5rem 0.5rem 0.5rem;
       }
       #train-track-row {
+        flex: none;
+        height: 9rem;
+        min-height: 9rem;
         justify-content: flex-start;
         overflow-x: auto;
         overflow-y: visible;
-        min-height: 8rem;
         padding: 1rem 0.75rem 0.5rem;
         scrollbar-width: thin;
       }
       #train-track-row > * { flex-shrink: 0; }
-      #screen-play > div:nth-of-type(3) {
+      #play-controls {
         align-items: stretch;
         flex-direction: column;
         gap: 0.45rem;
@@ -338,12 +338,12 @@
         padding: 0.4rem 0.55rem;
         line-height: 1.35;
       }
-      #screen-play > div:nth-of-type(3) > div { justify-content: center; }
-      #screen-play > div:nth-of-type(3) button {
+      #play-controls > div { justify-content: center; }
+      #play-controls button {
         padding: 0.4rem 0.55rem;
         font-size: 0.68rem;
       }
-      #screen-play > div:last-child {
+      #hand-area {
         flex: none;
         min-height: 13rem;
         padding: 0.5rem;
@@ -600,7 +600,7 @@
     </header>
 
     <!-- 中段：空と線路（列車エリア：左が先頭・左から右へ連結） -->
-    <div class="relative w-full flex-[1.15] min-h-0 flex flex-col justify-end rounded-3xl border-4 border-white/85 bg-gradient-to-b from-[#BAE6FD]/65 via-[#E0F2FE]/65 to-[#A7F3D0]/75 shadow-inner overflow-hidden px-2 sm:px-4 pb-3 pt-4">
+    <div id="train-scene" class="relative w-full flex-[1.15] min-h-0 flex flex-col justify-end rounded-3xl border-4 border-white/85 bg-gradient-to-b from-[#BAE6FD]/65 via-[#E0F2FE]/65 to-[#A7F3D0]/75 shadow-inner overflow-hidden px-2 sm:px-4 pb-3 pt-4">
       <!-- 発車掛け声バナー -->
       <div id="depart-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-[#EF4444] text-white border-4 border-white px-6 py-2 rounded-full text-xl sm:text-3xl font-black shadow-lg animate-bounce whitespace-nowrap">
         🚂 しゅっぱつ しんこう！！
@@ -618,7 +618,7 @@
     </div>
 
     <!-- 操作バー（ガイド＆もどすボタン） -->
-    <div class="w-full flex items-center justify-between gap-2 px-1 shrink-0">
+    <div id="play-controls" class="w-full flex items-center justify-between gap-2 px-1 shrink-0">
       <div id="play-guide-msg" class="text-sm sm:text-lg font-extrabold text-[#1E3A8A] bg-white/95 px-4 py-1.5 rounded-full border-2 border-[#93C5FD] truncate">
         したの カードを おして つなげよう！
       </div>
@@ -633,7 +633,7 @@
     </div>
 
     <!-- 下段：手札カードエリア -->
-    <div class="w-full flex-1 min-h-0 bg-white/90 border-4 border-[#86EFAC] rounded-3xl p-2 sm:p-3.5 shadow-md flex items-center justify-center">
+    <div id="hand-area" class="w-full flex-1 min-h-0 bg-white/90 border-4 border-[#86EFAC] rounded-3xl p-2 sm:p-3.5 shadow-md flex items-center justify-center">
       <div id="hand-cards-grid" class="w-full h-full grid gap-2 sm:gap-3 items-center justify-items-center">
         <!-- JSでシャッフルされた手札カードを生成 -->
       </div>
@@ -2966,6 +2966,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
